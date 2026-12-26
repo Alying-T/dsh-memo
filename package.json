@@ -1,0 +1,50 @@
+{
+  "name": "@local/dsh-memo",
+  "version": "0.3.4",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "跨对话长期记忆：一场对话一本。0.3.4 = 0.3.3（引用定位精准化 + 阶段总览网页 + 5 步进度页）+ JEV 本地判官（判断类调用先走本地 AutoTrust 9B 决策模型 jev-judge/jev_judge.py，双侧门控、拿不准自动回退大模型，0 云端 token；默认 llm 档行为同 0.3.3）。",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./lib/client.js",
+    "./retrieval": "./retrieval.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "retrieval.js",
+    "lib/client.js",
+    "lib/board.html",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs/*.svg",
+    "docs/*.png",
+    "README.md",
+    "README_EN.md",
+    "LICENSE",
+    "jev-judge/jev_judge.py",
+    "jev-judge/README.md"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "*"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    }
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  }
+}

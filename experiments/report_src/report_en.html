@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dsh-memo Retrieval Benchmark Report</title>
+<link rel="stylesheet" href="report_en.css">
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div class="cover-head">
+    <span>TECHNICAL REPORT</span>
+    <span class="en">DECEMBER 2026</span>
+  </div>
+  <div class="cover-hero">
+    <div class="cover-kicker">LOCAL MEMORY RETRIEVAL BENCHMARK</div>
+    <h1>dsh-memo Retrieval<br>Benchmark Report</h1>
+    <p class="sub">Ranking quality, topic delivery and runtime efficiency of 16 retrieval methods</p>
+  </div>
+  <div class="cover-body">
+    <div class="cover-lead">
+      <div class="lead-label">REPORT OVERVIEW</div>
+      <p>This report compares the local retrieval layer of dsh-memo 0.3.4 with 15 reference methods under a unified protocol on a controlled benchmark of 603 old memories, 38 topics and 224 query batches, and extends the comparison to parameter ablations, noise diagnosis and scalability tests.</p>
+      <p class="verdict">The ranking and delivery quality of dsh-hybrid trails both standard BM25 and zero-shot dense retrieval. Topic scoring and budgeted carry yield consistent gains and can be reused independently. The time-decay term introduces only limited perturbation, and the half-life parameter does not change the metrics of the hybrid path.</p>
+    </div>
+    <table class="cover-meta">
+      <tr><td class="k">System</td><td>dsh-memo 0.3.4 local retrieval layer, <span class="mono">retrieval.js</span>, header marked v0.3.3</td></tr>
+      <tr><td class="k">Benchmark</td><td>603 old memories · 38 topics · 224 query batches · 16 scoring methods</td></tr>
+      <tr><td class="k">Metrics</td><td>nDCG@10, MRR@20, Hit@1, PrimaryRecall@16, Recall@10, bundle goldRecall, primaryHit, precision, novel items delivered, per-query latency</td></tr>
+      <tr><td class="k">Code and data</td><td><span class="mono">experiments/</span> directory; scripts, benchmark, results and figures are fully reproducible</td></tr>
+      <tr><td class="k">Report date</td><td>17 December 2026</td></tr>
+    </table>
+  </div>
+  <div class="cover-foot">
+    <span>dsh-memo local retrieval evaluation</span>
+    <span>Ranking quality · Delivery mechanism · Runtime efficiency</span>
+  </div>
+</div>
+
+<!-- ============ ABSTRACT ============ -->
+<div class="abstract-page">
+  <div class="abstract-head">
+    <div class="zh">Summary</div>
+    <div class="rule"></div>
+    <div class="en">ABSTRACT</div>
+  </div>
+  <p>dsh-memo is a local long-term memory plugin for DeepSeek Harness. During memory consolidation, <span class="mono">pickRelated</span> in <span class="mono">retrieval.js</span> selects related old topics and items. Based on 603 synthetic old memories and 224 query batches, this report compares the hybrid path of version 0.3.4 with 15 reference methods under a unified framework covering ranking, delivery and statistical testing. The references cover BM25, TF-IDF, dense semantic retrieval, time-aware fusion and multi-way rank fusion, together with the plugin's built-in classic and recency paths. Parameter ablations, a noise diagnosis on queries without relevant memories and efficiency measurements are also reported.</p>
+  <p>dsh-hybrid attains an nDCG@10 of 0.688 and ranks eighth among the 16 methods, significantly below <span class="mono">rrf(bm25, dense)</span> at 0.754, <span class="mono">dense</span> at 0.729 and <span class="mono">bm25-char</span> at 0.721. Its native bundle goldRecall is 0.745, also below several content retrieval baselines. A unified topic selector adds roughly 0.20 to 0.25 recall for many methods, which indicates that the main bottleneck lies in the discriminative power of the content relevance score rather than in the topic carry layer. Low-overlap paraphrases and queries without relevant memories further expose weaknesses in semantic generalisation and noise rejection. Because the temporal component is converted to within-batch ranks before fusion, <span class="mono">halfLifeDays</span> does not change the ranking of the hybrid path.</p>
+  <p class="keywords"><b>KEYWORDS</b> Retrieval evaluation; Hybrid retrieval; BM25; Dense retrieval; Rank fusion; dsh-memo</p>
+
+  <div class="sub-head">Key Findings</div>
+  <ol class="findings">
+    <li><span class="lead-in">Ranking and delivery do not lead mainstream content baselines.</span> dsh-hybrid attains an nDCG@10 of 0.688 and a bundle goldRecall of 0.745, significantly below 0.754 and 0.823 for <span class="mono">rrf(bm25, dense)</span> and 0.729 and 0.843 for <span class="mono">dense</span>. Its advantage over the older classic path is marginal and does not remain robust after Holm correction.</li>
+    <li><span class="lead-in">The topic carry mechanism is effective and can be reused independently.</span> The same <span class="mono">bundleSelect</span> raises the goldRecall of hybrid from a flat 0.537 to 0.745 and that of classic from 0.473 to 0.779, with gains of 0.20 to 0.25 for other BM25 and dense methods. The layer is therefore decoupled from the specific scorer.</li>
+    <li><span class="lead-in">Paraphrase queries are the largest weakness of the current design.</span> On paraphrase, hybrid attains nDCG@10 of 0.357 and PrimaryRecall@16 of 0.571, compared with 0.539 and 0.800 for dense. On the 15 low-overlap paraphrases with lexical overlap below 0.05, hybrid reaches only 0.074 and 0.133, whereas dense reaches 0.403 and 0.600.</li>
+    <li><span class="lead-in">The temporal term provides only limited perturbation, and its gain at the default weight is small.</span> Pure recency ranking reaches an nDCG of only 0.009, and merging recency into BM25 or dense with equal weight substantially degrades ranking quality. α=0.90 and the default 0.95 give the same nDCG, while bundle goldRecall rises from 0.745 to 0.804 and primaryHit from 0.820 to 0.895. Across seven halfLifeDays settings from 3 to 180 days, the results are identical digit by digit.</li>
+    <li><span class="lead-in">Queries without relevant memories exhaust the delivery budget.</span> Across 24 novel queries, the methods deliver 15.3 to 16.0 old memories on average. All 24 queries exceed the 0.02 maxRel threshold, and hybrid records a mean maxRel of 0.0501 while still delivering 16 memories and selecting 5.79 topics on average.</li>
+    <li><span class="lead-in">Priority changes centre on the content score and the caching layer.</span> Using the same character 2- to 3-gram features, standard BM25 exceeds hybrid by 0.033 in nDCG and by 0.045 in delivery recall without introducing new dependencies. Caching the item basis and IDF leaves algorithmic behaviour unchanged and reduces per-query latency from 32.14 ms to 6.71 ms, about 4.8 times faster.</li>
+  </ol>
+</div>
+<div class="page-break"></div>
+
+<!-- ============ TOC ============ -->
+<div class="toc-page">
+  <div class="abstract-head">
+    <div class="zh">Contents</div>
+    <div class="rule"></div>
+    <div class="en">TABLE OF CONTENTS</div>
+  </div>
+  <div class="toc">
+    <div class="toc-row lv1 first"><span class="t">1. Overview of the System and Algorithm Process</span><span class="dots"></span><span class="pg" data-target="sec1">3</span></div>
+    <div class="toc-row lv2"><span class="t">1.1 Scoring and Item Selection in the Hybrid Path</span><span class="dots"></span><span class="pg" data-target="s1_1">3</span></div>
+    <div class="toc-row lv2"><span class="t">1.2 Version Differences between Documentation and Implementation</span><span class="dots"></span><span class="pg" data-target="s1_2">3</span></div>
+    <div class="toc-row lv1"><span class="t">2. Related Work and Compared Methods</span><span class="dots"></span><span class="pg" data-target="sec2">4</span></div>
+    <div class="toc-row lv1"><span class="t">3. Experimental Design and Evaluation Metrics</span><span class="dots"></span><span class="pg" data-target="sec3">5</span></div>
+    <div class="toc-row lv2"><span class="t">3.1 Synthetic Evaluation Set</span><span class="dots"></span><span class="pg" data-target="s3_1">5</span></div>
+    <div class="toc-row lv2"><span class="t">3.2 Evaluation Metrics and Statistical Tests</span><span class="dots"></span><span class="pg" data-target="s3_2">5</span></div>
+    <div class="toc-row lv1"><span class="t">4. Main Results and Significance Tests</span><span class="dots"></span><span class="pg" data-target="sec4">6</span></div>
+    <div class="toc-row lv2"><span class="t">4.1 Overall Comparison</span><span class="dots"></span><span class="pg" data-target="s4_1">6</span></div>
+    <div class="toc-row lv2"><span class="t">4.2 Significance Tests</span><span class="dots"></span><span class="pg" data-target="s4_2">8</span></div>
+    <div class="toc-row lv2"><span class="t">4.3 Results by Query Category</span><span class="dots"></span><span class="pg" data-target="s4_3">9</span></div>
+    <div class="toc-row lv2"><span class="t">4.4 Paraphrase Strata and Hit Complementarity</span><span class="dots"></span><span class="pg" data-target="s4_4">10</span></div>
+    <div class="toc-row lv1"><span class="t">5. Ablation Studies</span><span class="dots"></span><span class="pg" data-target="sec5">11</span></div>
+    <div class="toc-row lv2"><span class="t">5.1 Fusion Weight and Content Component Construction</span><span class="dots"></span><span class="pg" data-target="s5_1">11</span></div>
+    <div class="toc-row lv2"><span class="t">5.2 Half-Life Parameter</span><span class="dots"></span><span class="pg" data-target="s5_2">12</span></div>
+    <div class="toc-row lv2"><span class="t">5.3 Carry Radius and Delivery Budget</span><span class="dots"></span><span class="pg" data-target="s5_3">13</span></div>
+    <div class="toc-row lv2"><span class="t">5.4 Noise Diagnosis on Queries without Relevant Memories</span><span class="dots"></span><span class="pg" data-target="s5_4">14</span></div>
+    <div class="toc-row lv1"><span class="t">6. Efficiency and Scalability</span><span class="dots"></span><span class="pg" data-target="sec6">15</span></div>
+    <div class="toc-row lv1"><span class="t">7. Discussion and Improvement Recommendations</span><span class="dots"></span><span class="pg" data-target="sec7">17</span></div>
+    <div class="toc-row lv2"><span class="t">7.1 Mechanistic Findings from the Experiments</span><span class="dots"></span><span class="pg" data-target="s7_1">17</span></div>
+    <div class="toc-row lv2"><span class="t">7.2 Inconsistencies between Documentation and Implementation</span><span class="dots"></span><span class="pg" data-target="s7_2">17</span></div>
+    <div class="toc-row lv2"><span class="t">7.3 Improvement Priorities</span><span class="dots"></span><span class="pg" data-target="s7_3">18</span></div>
+    <div class="toc-row lv1"><span class="t">8. Limitations and Threats to Validity</span><span class="dots"></span><span class="pg" data-target="sec8">19</span></div>
+    <div class="toc-row lv1"><span class="t">9. Reproduction Instructions</span><span class="dots"></span><span class="pg" data-target="sec9">20</span></div>
+    <div class="toc-row lv1"><span class="t">References</span><span class="dots"></span><span class="pg" data-target="refs">21</span></div>
+  </div>
+  <p class="toc-note">All values in this report are generated by scripts in the <span class="mono">experiments/</span> directory, and the figures are stored in <span class="mono">experiments/figures_en/</span>. The significance conclusions in the text use the 200 queries with gold labels as paired samples and are based on 10,000 paired bootstrap resamples for interval estimation and Wilcoxon tests after Holm correction.</p>
+</div>
+<div class="page-break"></div>
+
+<!-- ============ SEC 1 ============ -->
+<section class="major" id="sec1">
+  <div class="sec-head"><div class="sec-num">1</div><h1>Overview of the System and Algorithm Process</h1></div>
+  <p>dsh-memo is the local long-term memory plugin of DeepSeek Harness. At each consolidation round, <span class="mono">index.js</span> passes new items to <span class="mono">pickRelated</span> in <span class="mono">retrieval.js</span>, which selects related old topics and old items from historical memory and passes them to the model together with the topic view for merging and revision detection. The default algorithm is <span class="mono">hybrid</span>, and its pipeline comprises six stages, namely text representation, content scoring, temporal scoring, tiering, fusion and topic carry.</p>
+
+  <h2>1.1 Scoring and Item Selection in the Hybrid Path</h2>
+  <ol>
+    <li><strong>n-gram representation.</strong> After whitespace and punctuation are removed, character 2- to 3-grams are extracted and normalised by total frequency into a relative frequency vector <span class="mono">contentBasis</span>.</li>
+    <li><strong>Content score.</strong> An IDF-weighted coverage rate is used, given by <span class="mono">rel = Σ_g idf(g)·min(old_g, new_g) / Σ_g idf(g)·old_g</span>, with values between 0 and 1. The denominator is the total IDF mass of the old item, so the score is normalised by the coverage of the old item, while no length penalty is applied on the new-item side.</li>
+    <li><strong>Recency score.</strong> <span class="mono">rec = 2^(−ageDays / halfLifeDays)</span>, which falls back to 0.5 when the timestamp cannot be parsed.</li>
+    <li><strong>Within-batch tiering and rank transformation.</strong> Only items with <span class="mono">rel &gt; 0</span> are tiered: the top 1% is mapped to 0.85 to 1.00, the top 10% to 0.55 to 0.70 and the remainder to 0.25 to 0.40, with a ±0.15 adjustment by relative rank within each tier. If <span class="mono">maxRel &lt; 0.02</span> for the whole batch, all content scores are set to zero. <span class="mono">rec</span> is converted to a within-batch rank between 0 and 1 over all candidates.</li>
+    <li><strong>Rank fusion and filtering.</strong> <span class="mono">W = α·relRank + (1−α)·recRank</span>, with α=0.95 by default. Items whose status begins with the literal string “<span class="cjk">失效</span>” (invalidated) are multiplied by 0.5, and items below <span class="mono">minWeight=0.05</span> are discarded.</li>
+    <li><strong>Topic score and carry.</strong> The topic score is the mean W of the top <span class="mono">topicTopK=4</span> qualifying items in that topic, and the top <span class="mono">relatedTopics=8</span> topics are selected by topic score. Each selected topic carries the top <span class="mono">carryTopN=12</span> items by W, the most recent <span class="mono">carryRecentN=3</span> items and the temporally adjacent <span class="mono">±neighborK=4</span> items. Fragment topics with at most 2 items are excluded from scoring and carried as a whole group. The final result is truncated to <span class="mono">relatedOldMax</span>, set to 16 in the evaluation to match the merge-stage budget.</li>
+  </ol>
+  <p>The defaults specified in <span class="mono">index.js</span> of version 0.3.4 are <span class="mono">alpha=0.95</span>, <span class="mono">halfLifeDays=30</span>, <span class="mono">relatedTopics=8</span>, <span class="mono">relatedOldMax=60</span>, <span class="mono">minWeight=0.05</span>, <span class="mono">topicTopK=4</span>, <span class="mono">carryTopN=12</span>, <span class="mono">carryRecentN=3</span> and <span class="mono">neighborK=4</span>. The evaluation covers only the retrieval and item selection layer, not the downstream model merging, revision detection or topic induction.</p>
+
+  <h2>1.2 Version Differences between Documentation and Implementation</h2>
+  <p>The document <span class="cjk">《算法说明-检索.md》</span> shipped with the plugin still describes version 0.2.x: the formula <span class="mono">rel = coh^relSharpness</span>, default α=0.65 and <span class="mono">halfLifeDays=14</span>, which the document calls “the parameter most worth A/B testing on real data”. The 0.3.4 source actually defaults to α=0.95 and <span class="mono">halfLifeDays=30</span>, and the hybrid path has switched to IDF-weighted coverage, within-batch quantile tiering and rank fusion, so <span class="mono">relSharpness</span> no longer enters the calculation. In addition, the header of <span class="mono">retrieval.js</span> states v0.3.3 while the package version is 0.3.4, and comments still describe <span class="mono">carryTopN</span> as “the top 8 items” although the actual default is 12. Line 140 of the README claims that the algorithm has been “verified by multiple rounds of comparative experiments” with “very good experimental results”, yet the accompanying archive contains no evaluation scripts, gold set or experimental data, so the claim cannot be reproduced directly. To prevent legacy parameters from interfering with interpretation, this report treats the 0.3.4 source as the sole implementation basis; detailed differences and suggested corrections appear in Section 7.2.</p>
+</section>
+
+<!-- ============ SEC 2 ============ -->
+<section class="major" id="sec2">
+  <div class="sec-head"><div class="sec-num">2</div><h1>Related Work and Compared Methods</h1></div>
+  <p>Focusing on memory retrieval and document retrieval, this study selects reference methods from six lines of work, namely time-aware memory retrieval, sparse lexical retrieval, dense semantic retrieval, time-aware ranking, rank fusion and practical memory systems, so that every technical route has a comparable implementation.</p>
+
+  <h3>Time-Aware Memory Retrieval</h3>
+  <p>Generative Agents applies min-max normalisation to recency, relevance and importance separately and then sums them with linear weights (Park et al., UIST 2023). MemoryBank uses the Ebbinghaus forgetting curve <span class="mono">R = e^(−t/S)</span> to update memory strength (Zhong et al., AAAI 2024). This report reproduces this family with min-max weighting of <span class="mono">bm25 + rec</span> and <span class="mono">dense + rec</span>, using two weight settings, namely equal weights of 0.5 and a content-dominant 0.95, with recency uniformly defined by the plugin decay <span class="mono">2^(−age/30 days)</span>.</p>
+
+  <h3>Sparse Lexical Retrieval</h3>
+  <p>TF-IDF cosine and BM25 are used, with the common defaults <span class="mono">k1=1.5</span> and <span class="mono">b=0.75</span> for BM25 (Robertson and Zaragoza, 2009). Tokenisation includes character 2- to 3-grams and word-level segmentation with jieba. <span class="mono">bm25-char</span> and hybrid share the same character n-gram features, but BM25 includes term-frequency saturation and joint document-length normalisation, which makes it suitable for judging the discriminative power of the coverage score itself.</p>
+
+  <h3>Dense Semantic Retrieval</h3>
+  <p>Zero-shot sentence vectors from <span class="mono">BAAI/bge-small-zh-v1.5</span> are used with 512 dimensions, CLS pooling and L2 normalisation. On the query side, the sentence vectors of the new items are averaged and re-normalised, without any retrieval instruction prefix, to measure the upper bound of semantic generalisation when lexical overlap is absent.</p>
+
+  <h3>Time-Aware Ranking and Rank Fusion</h3>
+  <p><span class="mono">bm25 * rec</span> corresponds to the multiplicative combination of a relevance score and a temporal decay factor in time-aware ranking (Li and Croft, CIKM 2003; Cheng et al., CIKM 2013). <span class="mono">rrf(bm25, rec)</span>, <span class="mono">rrf(bm25, dense)</span>, weighted RRF and three-way RRF correspond to RankFusion and the RRF family (Cormack et al., SIGIR 2009), with fusion constant <span class="mono">k=60</span>. This family is also the design origin of the dsh-memo approach of converting scores to ranks before fusion.</p>
+
+  <h3>Practical Memory Systems</h3>
+  <p>Mem0 combines semantic retrieval, BM25 and an entity graph, and applies recency as a small multiplicative gain of roughly 0.3 to 1.5. This engineering practice agrees with the observation in our experiments that recency should act only as a mild perturbation.</p>
+
+  <h3>Built-in Paths of the Plugin</h3>
+  <p><span class="mono">classic</span> is the legacy path of version 0.2.x, relying on sliding-window counts and delivering whole topics in groups; <span class="mono">recency</span> ranks solely by temporal decay and measures the upper bound of a pure recency signal. Together with <span class="mono">dsh-hybrid</span>, the two paths form the internal longitudinal comparison.</p>
+</section>
+
+<!-- ============ SEC 3 ============ -->
+<section class="major compact" id="sec3">
+  <div class="sec-head"><div class="sec-num">3</div><h1>Experimental Design and Evaluation Metrics</h1></div>
+  <p>The current machine has no real dsh-memo memory store, and the plugin package does not include the authors' gold set of 182 revision pairs. The experiment therefore generates a controlled evaluation set with a fixed seed and applies a unified protocol for ranking, delivery and significance testing.</p>
+
+  <h2>3.1 Synthetic Evaluation Set</h2>
+  <div class="tbl-wrap">
+    <div class="tbl-cap"><b>Table 1</b>Composition and scale of the synthetic evaluation set</div>
+    <table class="data text-table">
+      <tr><th style="width:20%">Component</th><th>Setting</th></tr>
+      <tr><td>Old memories</td><td>603 items across 38 topics. The 26 major topics contain 18, 21, 24 and 27 items with 7, 7, 6 and 6 topics respectively; another 12 fragment topics contain 2 items each.</td></tr>
+      <tr><td>Clue structure</td><td>Each major topic contains 4 clues, and each clue consists of 1 decision (grade=2) and 3 follow-up items (grade=1); each topic also has 2, 5, 8 or 11 side-branch distractors.</td></tr>
+      <tr><td>Time and status</td><td>The time span runs from 2026-10-12 to 2026-12-17, and the evaluation time is fixed at 2026-12-17 10:00 +08:00; 52 items (8.6%) are invalidated; the mean age of gold items ranges from 29.8 to 41.1 days, with a maximum of 58.7 days.</td></tr>
+      <tr><td>Query batches</td><td>224 in total. There are 104 continuation, 35 revision, 35 paraphrase and 26 ambiguous queries; these 200 queries carry gold labels, and the 24 novel queries do not.</td></tr>
+      <tr><td>Labels and batches</td><td>The 200 queries with gold contain 4.52 gold items on average, including 226 grade=2 and 678 grade=1 items; 174 queries contain a single new item and 26 are batches of two new items.</td></tr>
+      <tr><td>Query meaning</td><td>continuation and ambiguous continue the same decision or restate it in another way, revision indicates a changed decision, paraphrase is a low-overlap rewrite and novel is a new topic unrelated to the memory store.</td></tr>
+    </table>
+  </div>
+  <p>Difficulty calibration uses the character 2-gram coverage of the query against the primary gold relative to the new-item pool. The means are 0.974 for continuation, 0.940 for ambiguous, 0.185 for revision and 0.069 for paraphrase, which shows that the first two categories are essentially near-lexical matching tasks while revision and paraphrase genuinely test generalisation. Paraphrase queries are further split at a coverage of 0.05 into 15 low-overlap and 20 high-overlap queries, whose distribution appears in the left box plot of Figure 4.</p>
+
+  <h2>3.2 Evaluation Metrics and Statistical Tests</h2>
+  <p>For ranking metrics, the 603 old memories are sorted in descending order of each method's score. nDCG@10 uses <span class="mono">2^rel − 1</span> as gain and accumulates with logarithmic discounting, MRR@20 is the mean reciprocal rank of the first gold item truncated at 20, Hit@1 measures the share of queries whose first result is a hit, PrimaryRecall@16 measures the share of queries with at least one grade=2 item in the top 16, and Recall@10 measures the share of all gold items that appear in the top 10.</p>
+  <p>Delivery metrics use a fixed budget of 16 items. <span class="mono">flat@16</span> takes the 16 highest-scoring items directly, with hybrid retaining the <span class="mono">minWeight=0.05</span> filter and other methods having no threshold. <span class="mono">bundle@16</span> applies the same topic selector to the method scores, namely the mean of the top 4 items within a topic, selection of the top 8 topics, and for each topic the top 12 items, the 3 most recent items and ±4 temporally adjacent items, truncated to 16 items overall. Delivery metrics include goldRecall (the share of all gold items of a query that are delivered), primaryHit (the share of queries hitting at least one grade=2 item) and precision. Fragment topics are excluded from the candidate pool because the plugin carries them unconditionally as whole groups without counting against the budget.</p>
+  <p>The mirror scoring of hybrid followed by <span class="mono">bundleSelect</span> returns exactly the same results as calling the plugin's <span class="mono">pickRelated</span> directly on all 224 queries, with a Jaccard of 1, so the mirror can be used for item-level ranking and ablation experiments. The native <span class="mono">classic</span> path carries whole topics and differs from the unified item selector; in the tables, the delivery values of classic and recency marked with † come from the native plugin, while their remaining ranking and flat metrics follow the unified protocol. All methods multiply invalidated items by 0.5, and the handling of multi-item queries is kept consistent within each method family.</p>
+  <p>Significance tests treat the 200 queries with gold as paired samples and use a two-sided Wilcoxon signed-rank test (zero differences dropped by scipy) together with 10,000 paired bootstrap resamples for 95% confidence intervals. nDCG@10 and PrimaryRecall@16 each involve 11 comparisons and bundle goldRecall involves 10 comparisons, with Holm correction applied within each metric. These tests are exploratory. The environment is Windows 11, Node v22.23.2, Anaconda Python 3.12 (scipy 1.18, numpy 2.5) and an RTX 5060 Laptop 8GB; all latencies are warm in-process micro-benchmarks.</p>
+</section>
+
+<!-- ============ SEC 4 ============ -->
+<section class="major" id="sec4">
+  <div class="sec-head"><div class="sec-num">4</div><h1>Main Results and Significance Tests</h1></div>
+  <p>The main results are presented from five perspectives, namely overall ranking, delivery quality, results by query category, paraphrase strata and hit complementarity. For ease of comparison, Table 2 lists the core metrics of the 16 methods under both ranking and delivery protocols, while Figure 1 and Figure 2 show the same data as bar charts and heatmaps.</p>
+
+  <h2>4.1 Overall Comparison</h2>
+  <div class="tbl-wrap">
+    <div class="tbl-cap"><b>Table 2</b>Summary of ranking, delivery and efficiency of the 16 methods (200 queries with gold)</div>
+    <table class="data" style="font-size:7.55pt">
+      <tr>
+        <th style="width:19%">Method</th><th>nDCG@10</th><th>Hit@1</th><th>MRR@20</th><th>P-Rec@16</th><th>R@10</th><th>flat G-Rec</th><th>bundle G-Rec</th><th>PrimHit</th><th>novel↓</th><th>Scoring ms</th><th>Native ms</th>
+      </tr>
+      <tr><td>rrf(bm25, dense) k=60</td><td><strong>0.754</strong></td><td>0.875</td><td><strong>0.897</strong></td><td>0.950</td><td><strong>0.588</strong></td><td><strong>0.632</strong></td><td>0.823</td><td>0.920</td><td>16.0</td><td>3.28</td><td>–</td></tr>
+      <tr><td>dense + rec (minmax 0.95)</td><td>0.732</td><td>0.855</td><td>0.886</td><td>0.950</td><td>0.546</td><td>0.604</td><td><strong>0.856</strong></td><td><strong>0.950</strong></td><td>16.0</td><td>2.39</td><td>–</td></tr>
+      <tr><td>dense bge-small-zh</td><td>0.729</td><td><strong>0.865</strong></td><td>0.892</td><td>0.950</td><td>0.536</td><td>0.592</td><td>0.843</td><td>0.945</td><td>16.0</td><td>0.76</td><td>–</td></tr>
+      <tr><td>bm25-char</td><td>0.721</td><td>0.825</td><td>0.863</td><td>0.920</td><td>0.561</td><td>0.619</td><td>0.790</td><td>0.860</td><td>15.8</td><td>2.12</td><td>–</td></tr>
+      <tr><td>tfidf-cos (char)</td><td>0.718</td><td>0.840</td><td>0.868</td><td>0.920</td><td>0.551</td><td>0.612</td><td>0.792</td><td>0.870</td><td>15.8</td><td>3.77</td><td>–</td></tr>
+      <tr><td>bm25-word (jieba)</td><td>0.717</td><td>0.840</td><td>0.863</td><td>0.920</td><td>0.542</td><td>0.599</td><td>0.802</td><td>0.890</td><td>16.0</td><td>1.44</td><td>–</td></tr>
+      <tr><td>bm25 + rec (minmax 0.95)</td><td>0.710</td><td>0.820</td><td>0.859</td><td>0.920</td><td>0.536</td><td>0.595</td><td>0.848</td><td>0.930</td><td>16.0</td><td>3.49</td><td>–</td></tr>
+      <tr class="hl"><td>dsh-hybrid (0.3.4)</td><td>0.688</td><td>0.840</td><td>0.863</td><td>0.910</td><td>0.484</td><td>0.537</td><td>0.745</td><td>0.820</td><td>16.0</td><td>6.71</td><td>32.14</td></tr>
+      <tr><td>bm25 * rec</td><td>0.687</td><td>0.765</td><td>0.808</td><td>0.910</td><td>0.551</td><td>0.608</td><td>0.767</td><td>0.840</td><td>15.8</td><td>3.56</td><td>–</td></tr>
+      <tr><td>classic (dsh)</td><td>0.679</td><td>0.850</td><td>0.877</td><td>0.930</td><td>0.442</td><td>0.473</td><td>0.645†</td><td>0.880†</td><td>15.3†</td><td>1.55</td><td>11.77</td></tr>
+      <tr><td>rrf(bm25, rec) w=0.95/0.05</td><td>0.677</td><td>0.680</td><td>0.787</td><td>0.920</td><td>0.541</td><td>0.585</td><td>0.782</td><td>0.860</td><td>16.0</td><td>4.12</td><td>–</td></tr>
+      <tr><td>bm25 + rec (minmax 0.5)</td><td>0.580</td><td>0.760</td><td>0.797</td><td>0.865</td><td>0.321</td><td>0.352</td><td>0.713</td><td>0.815</td><td>16.0</td><td>4.01</td><td>–</td></tr>
+      <tr><td>rrf(bm25, dense, rec) k=60</td><td>0.519</td><td>0.125</td><td>0.402</td><td>0.940</td><td>0.576</td><td>0.623</td><td>0.818</td><td>0.895</td><td>16.0</td><td>5.09</td><td>–</td></tr>
+      <tr><td>dense + rec (minmax 0.5)</td><td>0.183</td><td>0.120</td><td>0.160</td><td>0.295</td><td>0.200</td><td>0.239</td><td>0.404</td><td>0.410</td><td>16.0</td><td>2.56</td><td>–</td></tr>
+      <tr><td>rrf(bm25, rec) k=60</td><td>0.167</td><td>0.000</td><td>0.091</td><td>0.810</td><td>0.317</td><td>0.510</td><td>0.578</td><td>0.625</td><td>16.0</td><td>3.88</td><td>–</td></tr>
+      <tr><td>recency (dsh)</td><td>0.009</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.021</td><td>0.036</td><td>0.021†</td><td>0.035†</td><td>16.0†</td><td>1.35</td><td>1.95</td></tr>
+    </table>
+    <p class="tbl-note">Note nDCG@10, Hit@1, MRR@20, P-Rec@16 and R@10 are item-level ranking metrics; flat G-Rec, bundle G-Rec and PrimHit follow the 16-item delivery protocol; novel↓ is the mean number of items delivered for the 24 queries without relevant memories, lower is better; Scoring ms is the full JS retrieval time after clearing the base-score cache, excluding tokenisation and sentence encoding; Native ms is the time of calling the plugin's <span class="mono">pickRelated</span> directly. † marks values taken from the native plugin, where classic carries whole topics and recency has its own path; the flat G-Rec of recency is 0.036 under the unified mirror, while its native bundle goldRecall is 0.021. If the unified <span class="mono">bundleSelect</span> is applied to the item-level scores of classic, its bundle G-Rec, PrimHit and precision are 0.779, 0.870 and 0.223 respectively. The native and mirror results of dsh-hybrid are identical.</p>
+  </div>
+
+  <p>Table 2 and Figure 1 show that the complexity of a content retrieval route is not proportional to its effectiveness. <span class="mono">bm25-char</span> and <span class="mono">tfidf-cos</span> on character 2- to 3-grams, <span class="mono">bm25-word</span> on word segmentation, and zero-shot BGE dense retrieval all exceed dsh-hybrid on nDCG@10 by roughly 0.03 to 0.04. <span class="mono">rrf(bm25, dense)</span> fuses the lexical and semantic routes by rank and reaches an nDCG@10 of 0.754, the highest among all methods and 0.066 above hybrid. Hybrid ranks eighth among the 16 methods, in the lower-middle range.</p>
+  <p>The gap is wider under the delivery protocol. Hybrid attains a native bundle goldRecall of 0.745 and primaryHit of 0.820, below 0.856 and 0.950 for <span class="mono">dense+rec(0.95)</span>, 0.848 and 0.930 for <span class="mono">bm25+rec(0.95)</span> and 0.843 and 0.945 for <span class="mono">dense</span>, as well as 0.823 and 0.920 for <span class="mono">rrf(bm25, dense)</span>. In Figure 2, the hybrid row shows an intermediate colour level on all five ranking metrics, and only PrimaryRecall@16 stays at 0.910 because of an overall ceiling effect.</p>
+
+  <figure>
+    <img src="../figures_en/fig01_overall.png" alt="Overall ranking and delivery performance of the 16 methods">
+    <figcaption><b>Figure 1</b> Overall ranking and delivery performance of the 16 methods. The left panel shows item-level nDCG@10, and the right panel shows bundle goldRecall under a 16-item budget.</figcaption>
+  </figure>
+
+  <figure class="compact-fig">
+    <img src="../figures_en/fig02_metric_heatmap.png" alt="Heatmap of six core metrics for the 16 methods">
+    <figcaption><b>Figure 2</b> Heatmap of six core metrics for the 16 methods. Darker colour indicates a higher score; the orange box marks dsh-hybrid; † marks the native whole-topic delivery of classic.</figcaption>
+  </figure>
+
+  <p class="keep">The topic carry mechanism is a stable source of gain in this system. The goldRecall of hybrid rises from 0.537 under flat top-16 to 0.745 under the bundle, a gain of 0.208; <span class="mono">bm25-word</span> rises from 0.599 to 0.802, <span class="mono">dense</span> from 0.592 to 0.843, and classic from 0.473 to 0.779 under the unified selector. Methods generally gain 0.20 to 0.25 in recall, which indicates that the combination of topic mean, budgeted carry and recent items is decoupled from the specific scorer. Under the native protocol, hybrid exceeds classic in goldRecall (0.645) but falls below classic in primaryHit (0.880), because item-level ranking leaves some primary decisions outside the top 16.</p>
+
+  <h2>4.2 Significance Tests</h2>
+  <div class="tbl-wrap">
+    <div class="tbl-cap"><b>Table 3</b>Paired differences between reference methods and dsh-hybrid with Holm correction</div>
+    <table class="data">
+      <tr><th style="width:15%">Metric</th><th style="width:26%">Reference method</th><th>Δ</th><th>95% CI</th><th>Holm p</th><th style="width:20%">Conclusion</th></tr>
+      <tr><td>nDCG@10</td><td>rrf(bm25, dense)</td><td>+0.066</td><td>[+0.046, +0.087]</td><td>3.1e-13</td><td>Significantly better than hybrid</td></tr>
+      <tr><td>nDCG@10</td><td>dense + rec (0.95)</td><td>+0.044</td><td>[+0.016, +0.072]</td><td>0.0032</td><td>Significantly better than hybrid</td></tr>
+      <tr><td>nDCG@10</td><td>dense</td><td>+0.041</td><td>[+0.013, +0.070]</td><td>0.0092</td><td>Significantly better than hybrid</td></tr>
+      <tr><td>nDCG@10</td><td>bm25-char</td><td>+0.033</td><td>[+0.023, +0.043]</td><td>1.5e-11</td><td>Significantly better than hybrid</td></tr>
+      <tr><td>nDCG@10</td><td>bm25 + rec (0.95)</td><td>+0.022</td><td>[+0.012, +0.031]</td><td>2.7e-7</td><td>Significantly better than hybrid</td></tr>
+      <tr><td>nDCG@10</td><td>classic (dsh)</td><td>−0.009</td><td>[−0.020, +0.003]</td><td>0.045</td><td>Marginal, CI crosses 0</td></tr>
+      <tr><td>bundle goldRecall</td><td>dense + rec (0.95)</td><td>+0.111</td><td>[+0.064, +0.161]</td><td>2.8e-4</td><td>Significantly better than hybrid</td></tr>
+      <tr><td>bundle goldRecall</td><td>bm25 + rec (0.95)</td><td>+0.103</td><td>[+0.063, +0.146]</td><td>1.3e-4</td><td>Significantly better than hybrid</td></tr>
+      <tr><td>bundle goldRecall</td><td>dense</td><td>+0.098</td><td>[+0.049, +0.148]</td><td>0.0011</td><td>Significantly better than hybrid</td></tr>
+      <tr><td>bundle goldRecall</td><td>rrf(bm25, dense)</td><td>+0.078</td><td>[+0.030, +0.127]</td><td>0.0126</td><td>Significantly better than hybrid</td></tr>
+      <tr><td>bundle goldRecall</td><td>bm25-char</td><td>+0.045</td><td>[+0.018, +0.074]</td><td>0.0077</td><td>Significantly better than hybrid</td></tr>
+    </table>
+    <p class="tbl-note">Note Δ is the reference method minus dsh-hybrid, so positive values favour the reference method; confidence intervals come from 10,000 paired bootstrap resamples; p values are two-sided Wilcoxon signed-rank tests after Holm correction.</p>
+  </div>
+  <p>On ranking metrics, five content retrieval baselines significantly outperform hybrid after Holm correction, with effect sizes from +0.022 for <span class="mono">bm25+rec(0.95)</span> to +0.066 for <span class="mono">rrf(bm25, dense)</span>. The difference of hybrid relative to classic is −0.009; although the nominal p value is 0.045, the confidence interval includes 0, so it is only a marginal difference. On delivery metrics, <span class="mono">dense+rec(0.95)</span>, <span class="mono">bm25+rec(0.95)</span>, <span class="mono">dense</span>, <span class="mono">rrf(bm25, dense)</span> and <span class="mono">bm25-char</span> all exceed hybrid significantly in goldRecall, with differences from +0.045 to +0.111.</p>
+  <p>PrimaryRecall@16 shows a clear ceiling effect. Hybrid reaches 0.910, <span class="mono">dense</span> and <span class="mono">rrf(bm25, dense)</span> reach 0.950, and <span class="mono">bm25-char</span> reaches 0.920. The difference of dense over hybrid (+0.040) is significant only before correction, with a raw p value of 0.033 that becomes 0.325 after Holm correction; after correction no baseline significantly outperforms hybrid on this metric. Most methods bring the primary gold into the top 16, so the main differences lie in rank position and in whether all gold items fit the budget.</p>
+
+  <h2>4.3 Results by Query Category</h2>
+  <figure>
+    <img src="../figures_en/fig03_category_heatmap.png" alt="Ranking quality and primary-decision recall by query category">
+    <figcaption><b>Figure 3</b> nDCG@10 and PrimaryRecall@16 of 9 representative methods on the four query categories, namely continuation, revision, paraphrase and ambiguous.</figcaption>
+  </figure>
+  <div class="tbl-wrap">
+    <div class="tbl-cap"><b>Table 4</b>nDCG@10 and PrimaryRecall@16 by query category (9 representative methods)</div>
+    <table class="data" style="font-size:7.8pt">
+      <tr><th style="width:22%">Method</th><th>Cont. nDCG</th><th>Rev. nDCG</th><th>Para. nDCG</th><th>Amb. nDCG</th><th>Cont. P-Rec</th><th>Rev. P-Rec</th><th>Para. P-Rec</th><th>Amb. P-Rec</th></tr>
+      <tr class="hl"><td>dsh-hybrid</td><td>0.790</td><td>0.666</td><td>0.357</td><td>0.754</td><td>1.000</td><td>0.914</td><td>0.571</td><td>1.000</td></tr>
+      <tr><td>classic (dsh)</td><td>0.768</td><td>0.679</td><td>0.390</td><td>0.710</td><td>1.000</td><td>0.914</td><td>0.686</td><td>1.000</td></tr>
+      <tr><td>bm25-char</td><td>0.823</td><td>0.692</td><td>0.381</td><td>0.808</td><td>1.000</td><td>0.914</td><td>0.629</td><td>1.000</td></tr>
+      <tr><td>bm25-word (jieba)</td><td>0.817</td><td>0.686</td><td>0.370</td><td>0.822</td><td>1.000</td><td>0.886</td><td>0.657</td><td>1.000</td></tr>
+      <tr><td>bm25 + rec (0.95)</td><td>0.811</td><td>0.685</td><td>0.370</td><td>0.793</td><td>1.000</td><td>0.914</td><td>0.629</td><td>1.000</td></tr>
+      <tr><td>dense</td><td>0.793</td><td>0.695</td><td>0.539</td><td>0.779</td><td>1.000</td><td>0.914</td><td>0.800</td><td>1.000</td></tr>
+      <tr><td>dense + rec (0.95)</td><td>0.800</td><td>0.689</td><td>0.531</td><td>0.788</td><td>1.000</td><td>0.914</td><td>0.800</td><td>1.000</td></tr>
+      <tr><td>rrf(bm25, dense)</td><td>0.827</td><td>0.738</td><td>0.504</td><td>0.821</td><td>1.000</td><td>0.971</td><td>0.743</td><td>1.000</td></tr>
+      <tr><td>rrf(bm25, dense, rec)</td><td>0.586</td><td>0.465</td><td>0.317</td><td>0.596</td><td>1.000</td><td>0.971</td><td>0.686</td><td>1.000</td></tr>
+    </table>
+  </div>
+  <p>Continuation and ambiguous queries have lexical coverage of 0.974 and 0.940, and every normal method saturates at 1.000 on PrimaryRecall@16, so discrimination appears only in ranking details. Hybrid reaches an nDCG of 0.754 on ambiguous queries, below 0.808 for <span class="mono">bm25-char</span> and 0.821 for <span class="mono">rrf(bm25, dense)</span>; on continuation queries it reaches 0.790, also below the three BM25 variants.</p>
+  <p>On revision queries, PrimaryRecall@16 across methods ranges from 0.886 to 0.971. The highest nDCG is 0.738 for <span class="mono">rrf(bm25, dense)</span>, while hybrid reaches 0.666, below 0.679 for classic. Revision sentences usually share keywords such as “14 days” and “30 days” with the old decision, so lexical methods already hit the primary decision and the gap lies mainly in rank order.</p>
+  <p>The gap widens further on paraphrase queries. Hybrid attains 0.357 and 0.571 in nDCG and PrimaryRecall, below 0.390 and 0.686 for classic and below 0.381 and 0.629 for <span class="mono">bm25-char</span>. The pure rank-based hybrid is weaker on this category than the older sliding-window classic. Dense reaches 0.539 and 0.800, and <span class="mono">rrf(bm25, dense)</span> reaches 0.504 and 0.743; the gain of the semantic channel is concentrated in this category.</p>
+
+  <div class="compact-block">
+  <h2>4.4 Paraphrase Strata and Hit Complementarity</h2>
+  <figure class="narrow">
+    <img src="../figures_en/fig04_paraphrase.png" alt="Benchmark difficulty calibration and paraphrase strata">
+    <figcaption><b>Figure 4</b> The left panel shows the character 2-gram coverage distribution of the four query categories against the primary gold, with the red line at the 0.05 strata threshold; the right panel shows nDCG@10 of paraphrase queries in the two overlap strata.</figcaption>
+  </figure>
+  <div class="tbl-wrap">
+    <div class="tbl-cap"><b>Table 5</b>nDCG@10, PrimaryRecall@16 and bundle goldRecall of paraphrase queries stratified by lexical overlap</div>
+    <table class="data" style="font-size:7.8pt">
+      <tr><th rowspan="2" style="width:21%">Method</th><th colspan="3">Low overlap (&lt;0.05, n=15)</th><th colspan="3">High overlap (≥0.05, n=20)</th></tr>
+      <tr><th>nDCG@10</th><th>P-Rec@16</th><th>bundle G-Rec</th><th>nDCG@10</th><th>P-Rec@16</th><th>bundle G-Rec</th></tr>
+      <tr class="hl"><td>dsh-hybrid</td><td>0.074</td><td>0.133</td><td>0.233</td><td>0.570</td><td>0.900</td><td>0.287</td></tr>
+      <tr><td>classic (dsh)</td><td>0.122</td><td>0.333</td><td>0.167</td><td>0.591</td><td>0.950</td><td>0.412</td></tr>
+      <tr><td>bm25-char</td><td>0.101</td><td>0.133</td><td>0.283</td><td>0.592</td><td>1.000</td><td>0.362</td></tr>
+      <tr><td>bm25-word (jieba)</td><td>0.120</td><td>0.333</td><td>0.267</td><td>0.558</td><td>0.900</td><td>0.637</td></tr>
+      <tr><td>dense</td><td><strong>0.403</strong></td><td><strong>0.600</strong></td><td>0.583</td><td>0.640</td><td>0.950</td><td>0.775</td></tr>
+      <tr><td>dense + rec (0.95)</td><td><strong>0.408</strong></td><td><strong>0.600</strong></td><td><strong>0.617</strong></td><td>0.624</td><td>0.950</td><td><strong>0.787</strong></td></tr>
+      <tr><td>rrf(bm25, dense)</td><td>0.218</td><td>0.467</td><td>0.633</td><td><strong>0.718</strong></td><td>0.950</td><td>0.762</td></tr>
+    </table>
+  </div>
+  <p>On the 15 low-overlap paraphrases with lexical overlap below 0.05, the ranking quality of hybrid and <span class="mono">bm25-char</span> drops markedly: nDCG is 0.074 and 0.101 respectively, PrimaryRecall@16 is 0.133 for both, and dense reaches 0.403 and 0.600. The 20 high-overlap paraphrases retain some literal cues; hybrid rises to 0.570 and 0.900, on par with BM25, but its bundle goldRecall is only 0.287, clearly below the 0.775 of dense. The paraphrase mean of 0.357 in the synthetic set cannot be attributed entirely to lexical failure, yet the low-overlap subset clearly shows a structural ceiling of character n-gram coverage, and BGE-style semantic embeddings are currently the only channel that delivers a substantial improvement.</p>
+
+  <figure class="narrow">
+    <img src="../figures_en/fig09_complementarity.png" alt="Primary-decision hit overlap between dsh-hybrid and dense">
+    <figcaption><b>Figure 5</b> Overlap of primary-decision hits between dsh-hybrid and dense on the 200 queries with gold and on the four query categories.</figcaption>
+  </figure>
+  <p>The top-16 hit results for the primary gold show 0.910 for hybrid, 0.950 for dense and 0.965 for their union. Both hit 179 queries, only hybrid hits 3, only dense hits 11 and neither hits 7. Among the 35 paraphrase queries, only dense hits 9 and neither hits 6. Introducing an encoding model and performing rank fusion of BM25 with dense therefore offers a better return on effort than further tuning character weights.</p>
+  </div>
+</section>
+
+<!-- ============ SEC 5 ============ -->
+<section class="major" id="sec5">
+  <div class="sec-head"><div class="sec-num">5</div><h1>Ablation Studies</h1></div>
+  <p>The ablations examine four adjustable components of the hybrid path, namely the fusion weight α, the construction of the content component, the temporal half-life, and the carry radius and budget at the delivery stage. Noise behaviour on queries without relevant memories is diagnosed separately.</p>
+
+  <h2>5.1 Fusion Weight and Content Component Construction</h2>
+  <figure>
+    <img src="../figures_en/fig05_alpha_relmode.png" alt="Ablation on fusion weight and content component construction">
+    <figcaption><b>Figure 6</b> The left panel shows the α sweep, with the shaded band marking 0.90 to 0.95; the right panel shows four constructions of the content component on nDCG@10, Hit@1 and bundle goldRecall.</figcaption>
+  </figure>
+  <div class="tbl-wrap">
+    <div class="tbl-cap"><b>Table 6</b>Ranking and delivery metrics under different content weights α</div>
+    <table class="data" style="font-size:8pt">
+      <tr><th>α</th><th>nDCG@10</th><th>Hit@1</th><th>P-Rec@16</th><th>bundle G-Rec</th><th>bundle PrimHit</th><th>novel↓</th><th>rec share in rawlinear</th></tr>
+      <tr><td>0.00</td><td>0.009</td><td>0.000</td><td>0.000</td><td>0.031</td><td>0.030</td><td>16.0</td><td>1.00</td></tr>
+      <tr><td>0.50</td><td>0.323</td><td>0.175</td><td>0.695</td><td>0.604</td><td>0.660</td><td>16.0</td><td>0.99</td></tr>
+      <tr><td>0.65</td><td>0.575</td><td>0.495</td><td>0.885</td><td>0.772</td><td>0.845</td><td>16.0</td><td>0.99</td></tr>
+      <tr><td>0.80</td><td>0.673</td><td>0.800</td><td>0.900</td><td>0.797</td><td>0.885</td><td>16.0</td><td>0.98</td></tr>
+      <tr><td>0.90</td><td>0.688</td><td>0.840</td><td>0.910</td><td><strong>0.804</strong></td><td><strong>0.895</strong></td><td>16.0</td><td>0.96</td></tr>
+      <tr><td>0.95 (default)</td><td>0.688</td><td>0.840</td><td>0.910</td><td>0.745</td><td>0.820</td><td>16.0</td><td>0.93</td></tr>
+      <tr><td>1.00</td><td>0.685</td><td>0.840</td><td>0.910</td><td>0.741</td><td>0.820</td><td>15.8</td><td>0.00</td></tr>
+    </table>
+  </div>
+  <p>As α increases from 0 to 0.65 the metrics rise monotonically and enter a plateau after 0.80. α=0.90 and the default 0.95 give exactly the same nDCG@10, but α=0.90 is 0.059 higher in bundle goldRecall and 0.075 higher in primaryHit. α=1.00 and 0.95 produce almost identical rankings, which indicates that the 5% temporal term in the default setting provides only limited marginal gain. The last column of Table 6 explains why raw-value linear blending fails. Across 40 queries times 603 old memories, rec accounts for 0.93 of the score mass of <span class="mono">W = α·rel + (1−α)·rec</span> at α=0.95, because rel is zero or very small for most items while rec is close to 0.9, so tuning α can hardly raise the effective influence of the content component. Rank fusion levels the scale of the two routes, and only then does α=0.95 reflect content dominance.</p>
+
+  <div class="tbl-wrap">
+    <div class="tbl-cap"><b>Table 7</b>Ablation results of four constructions of the content component</div>
+    <table class="data" style="font-size:8pt">
+      <tr><th style="width:30%">Mode</th><th>nDCG@10</th><th>Hit@1</th><th>P-Rec@16</th><th>bundle G-Rec</th><th>bundle PrimHit</th><th>bundle Prec</th><th>novel↓</th></tr>
+      <tr><td>tier (default, quantile tiers with within-tier rank)</td><td>0.688</td><td>0.840</td><td>0.910</td><td>0.745</td><td>0.820</td><td>0.215</td><td>16.0</td></tr>
+      <tr><td>plain (uniform rank over all positive rel)</td><td>0.569</td><td>0.375</td><td>0.910</td><td>0.648</td><td>0.720</td><td>0.191</td><td>16.0</td></tr>
+      <tr><td>rawlinear (weighted raw rel and rec)</td><td>0.665</td><td>0.805</td><td>0.885</td><td>0.766</td><td>0.860</td><td>0.220</td><td>14.7</td></tr>
+      <tr><td>noidf (IDF weights removed)</td><td>0.686</td><td>0.820</td><td>0.915</td><td>0.735</td><td>0.815</td><td>0.212</td><td>15.6</td></tr>
+    </table>
+  </div>
+  <p>Tiering is key to the ranking stability of this path. plain spreads hundreds of positive-rel items uniformly over 0 to 1, so the rank gap between adjacent items is about <span class="mono">1/n_pos</span>, usually below 0.01, and a recency rank perturbation of 0.05 is enough to flip positions, lowering Hit@1 from 0.840 to 0.375. After tiering only a few items remain in the top tier, where the within-tier rank gap is about <span class="mono">0.15/(m−1)</span>, clearly larger than the temporal perturbation, which preserves the stability of top-1 and top-10 rankings.</p>
+  <p>rawlinear does not degrade markedly on this benchmark: its nDCG is 0.665, 0.023 below tier, its bundle goldRecall is slightly higher at 0.766, and it delivers fewer novel items at 14.7. The reason is that in this benchmark the coverage of continuation and ambiguous queries is as high as 0.8 to 1.0, so 0.95 times rel reaches about 0.8 and outweighs 0.05 times rec. The severe degradation described in the 0.2.0 documentation occurs when old items are much longer than new items and rel is only 0.002 to 0.007, which indicates that the main value of rank fusion lies in robustness across data scales and length distributions rather than an inherent advantage over linear blending on this distribution. noidf, after removing IDF weights, almost coincides with the default tier, with nDCG lower by only 0.002 and bundle goldRecall lower by 0.010, so IDF weights have limited effect on ranking under the current tier structure.</p>
+
+  <h2>5.2 Half-Life Parameter</h2>
+  <div class="tbl-wrap">
+    <div class="tbl-cap"><b>Table 8</b>Metrics of the hybrid path under different halfLifeDays</div>
+    <table class="data" style="font-size:8pt">
+      <tr><th>halfLifeDays</th><th>3</th><th>7</th><th>14</th><th>30</th><th>60</th><th>90</th><th>180</th></tr>
+      <tr><td>nDCG@10</td><td>0.6878</td><td>0.6878</td><td>0.6878</td><td>0.6878</td><td>0.6878</td><td>0.6878</td><td>0.6878</td></tr>
+      <tr><td>P-Rec@16</td><td>0.9100</td><td>0.9100</td><td>0.9100</td><td>0.9100</td><td>0.9100</td><td>0.9100</td><td>0.9100</td></tr>
+      <tr><td>bundle G-Rec</td><td>0.7450</td><td>0.7450</td><td>0.7450</td><td>0.7450</td><td>0.7450</td><td>0.7450</td><td>0.7450</td></tr>
+      <tr><td>bundle PrimHit</td><td>0.8200</td><td>0.8200</td><td>0.8200</td><td>0.8200</td><td>0.8200</td><td>0.8200</td><td>0.8200</td></tr>
+    </table>
+  </div>
+  <p>All metrics are identical digit by digit across the seven half-lives. The reason is that in the hybrid path the temporal term passes through <span class="mono">rankValues(rec)</span> before fusion, and <span class="mono">rec = 2^(−age/halfLifeDays)</span> decreases monotonically with age for any positive half-life, so its within-batch rank is identical. Only ties or numerical underflow could alter the ranks, and neither occurs in this data. Consequently, the parameter described in <span class="cjk">《算法说明-检索.md》</span> as “default 14 days, most worth A/B testing on real data” has no effect on the 0.3.4 default path, and the half-life slider in the interface only affects recency mode and its absolute thresholds. To make the half-life matter in hybrid, the pure within-batch rank must be abandoned, for example by tiering age in absolute days before fusion, or by using a calibrated exponential term in additive or multiplicative weighting.</p>
+
+  <h2 id="s5_3">5.3 Carry Radius and Delivery Budget</h2>
+  <figure>
+    <img src="../figures_en/fig06_neighbor_budget.png" alt="Effects of carry radius and delivery budget on recall, primary hit and noise">
+    <figcaption><b>Figure 7</b> The left panel shows the effect of neighbour expansion radius neighborK on bundle metrics and novel items delivered; the right panel shows the recall-precision trade-off as delivery budget relatedOldMax goes from 8 to 60.</figcaption>
+  </figure>
+  <div class="tbl-wrap">
+    <div class="tbl-cap"><b>Table 9</b>Ablation results of neighbour expansion radius neighborK</div>
+    <table class="data" style="font-size:8pt">
+      <tr><th>neighborK</th><th>bundle G-Rec</th><th>bundle PrimHit</th><th>bundle Prec</th><th>novel↓</th></tr>
+      <tr><td>0</td><td>0.753</td><td><strong>0.925</strong></td><td>0.216</td><td><strong>14.1</strong></td></tr>
+      <tr><td>2</td><td><strong>0.763</strong></td><td>0.865</td><td><strong>0.220</strong></td><td>15.7</td></tr>
+      <tr><td>4 (default)</td><td>0.745</td><td>0.820</td><td>0.215</td><td>16.0</td></tr>
+      <tr><td>8</td><td>0.743</td><td>0.820</td><td>0.215</td><td>16.0</td></tr>
+    </table>
+  </div>
+  <p>On the synthetic set, neighbourhood expansion yields a positive gain in goldRecall only at k=2, rising from 0.753 to 0.763; at k=4 it falls back to 0.745, and primaryHit declines from 0.925 at k=0 to 0.820. Non-gold neighbours introduced by expansion crowd the 16-item budget and raise novel delivery from 14.1 to 16.0. The plugin authors observed on their gold set of 182 revision pairs that expansion increases paired retrieval beyond 109/182, but the clue adjacency structure of this benchmark differs from real memories, with interleaved distractors and topic sizes fixed at 18 to 27 items. The gain of neighborK depends heavily on the temporal distribution of adjacent items in real revisions; we recommend verifying the difference between k=2 and k=4 separately on a real memory store rather than removing the mechanism outright.</p>
+
+  <div class="tbl-wrap">
+    <div class="tbl-cap"><b>Table 10</b>Ablation results of delivery budget relatedOldMax</div>
+    <table class="data" style="font-size:8pt">
+      <tr><th>relatedOldMax</th><th>bundle G-Rec</th><th>bundle PrimHit</th><th>bundle Prec</th><th>novel↓</th></tr>
+      <tr><td>8</td><td>0.596</td><td>0.805</td><td><strong>0.342</strong></td><td>8.0</td></tr>
+      <tr><td>16 (evaluation setting)</td><td>0.745</td><td>0.820</td><td>0.215</td><td>16.0</td></tr>
+      <tr><td>32</td><td>0.886</td><td>0.905</td><td>0.127</td><td>30.1</td></tr>
+      <tr><td>60</td><td><strong>0.956</strong></td><td><strong>0.960</strong></td><td>0.072</td><td>50.6</td></tr>
+    </table>
+  </div>
+  <p>Major topics in this evaluation contain 18 to 27 memories, so a budget of 16 covers only the larger part of a single topic, and goldRecall is inherently limited under budget 16 even with perfect ranking. Raising the budget to 32 lifts goldRecall from 0.745 to 0.886 and primaryHit to 0.905, at the cost of roughly doubling the context length and lowering precision from 0.215 to 0.127, while average novel delivery rises to 30.1 items. The default of 16 items balances context compression against recall, and its direct cost is that about one quarter of gold items are truncated.</p>
+
+  <h2 id="s5_4">5.4 Noise Diagnosis on Queries without Relevant Memories</h2>
+  <figure>
+    <img src="../figures_en/fig07_novel.png" alt="Context noise on queries without relevant memories">
+    <figcaption><b>Figure 8</b> Mean number of old memories delivered by each method on the 24 queries without relevant memories; the red dashed line marks the 16-item budget cap, and the right panel gives the threshold diagnostics of dsh-hybrid.</figcaption>
+  </figure>
+  <p>On the 24 novel queries, 15 of the 16 methods deliver at least 15.7 old memories on average, and only the native classic path is slightly lower at 15.3, so irrelevant memories occupy almost the entire delivery budget for every method. A further diagnosis of dsh-hybrid shows that <span class="mono">maxRel</span>, the maximum IDF coverage of the query against all old items, has a mean of 0.0501, and all 24 queries meet or exceed 0.02, so the <span class="mono">maxRel &lt; 0.02</span> zeroing threshold in the code never triggers. Quantile tiering is a within-batch relative quantity: as long as a tiny literal overlap exists, such as generic 2- to 3-grams like “<span class="cjk">继续</span>”, “<span class="cjk">记录</span>” or “<span class="cjk">更新</span>”, the top 1% and top 10% tiers always produce items scoring 0.85 or 0.55, and after the <span class="mono">minWeight=0.05</span> filter 16 items still enter delivery, with <span class="mono">fullCarryFrac</span> of 1.0 and 5.79 topics selected on average.</p>
+  <p class="keep"><strong>Implications for deployment.</strong> Queries without relevant memories correspond to entirely new discussion topics in real use. Sending 16 irrelevant old memories to the merge stage wastes context window and increases the risk that a new topic is wrongly merged into an old one or misjudged as a revision. This issue should be addressed first in the current implementation.</p>
+</section>
+
+<!-- ============ SEC 6 ============ -->
+<section class="major" id="sec6">
+  <div class="sec-head"><div class="sec-num">6</div><h1>Efficiency and Scalability</h1></div>
+  <p>The plugin is positioned as a zero-dependency local tool, so retrieval latency and model dependencies are constraints that actual deployment must consider. This section reports per-query latency, dense encoding overhead and the change in cost when the memory store grows from 603 to 6030 items.</p>
+
+  <figure>
+    <img src="../figures_en/fig08_efficiency.png" alt="Retrieval latency and scalability">
+    <figcaption><b>Figure 9</b> The left panel shows the per-query cost of each stage at N=603 on a logarithmic scale; the right panel shows the cost as the number of old memories grows from 603 to 6030, including the one-off BM25 index build.</figcaption>
+  </figure>
+
+  <div class="tbl-wrap">
+    <div class="tbl-cap"><b>Table 11</b>Latency of per-query and encoding stages (N=603, Windows 11, Node 22, RTX 5060 Laptop)</div>
+    <table class="data" style="font-size:8.2pt">
+      <tr><th style="width:34%">Stage</th><th style="width:16%">Cost</th><th>Notes</th></tr>
+      <tr class="hl"><td>dsh-hybrid native pickRelated</td><td>32.14 ms</td><td>Recomputes contentBasis, IDF, rel and rec for all 603 old memories on every call</td></tr>
+      <tr><td>dsh-hybrid cached-basis mirror</td><td>6.71 ms</td><td>Same scoring after precomputing item basis and IDF</td></tr>
+      <tr><td>classic native pickRelated</td><td>11.77 ms</td><td>Legacy sliding-window counts with whole-topic delivery</td></tr>
+      <tr><td>recency native path</td><td>1.95 ms</td><td>Ranked by temporal decay</td></tr>
+      <tr><td>bm25-char</td><td>2.12 ms</td><td>Character inverted index; excludes the one-off 31.14 ms index build</td></tr>
+      <tr><td>bm25-word (jieba)</td><td>1.44 ms</td><td>Excludes jieba segmentation, measured at 0.36 ms per text</td></tr>
+      <tr><td>tfidf-cos (char)</td><td>3.77 ms</td><td>Sparse vector dot product</td></tr>
+      <tr><td>bm25 + rec (minmax 0.95)</td><td>3.49 ms</td><td>Includes bm25-char scoring and normalised fusion</td></tr>
+      <tr><td>rrf(bm25, dense)</td><td>3.28 ms</td><td>Includes bm25-char and dense scan ranking; excludes BGE query encoding</td></tr>
+      <tr><td>dense vector scan</td><td>0.76 ms</td><td>603 by 512 dot products; excludes model loading and query encoding</td></tr>
+      <tr><td>BGE query encoding (GPU, bs=1)</td><td>78.96 ms</td><td>Single-item encoding dominated by kernel launch and copy overhead</td></tr>
+      <tr><td>BGE query encoding (GPU, bs=8 / 32)</td><td>3.02 / 1.09 ms</td><td>Batch throughput; model load 14.09 s, weights 91.4 MB, requires Python and PyTorch</td></tr>
+    </table>
+  </div>
+
+  <p>The most direct latency improvement is to cache the basis and IDF of old items. The native <span class="mono">pickRelated</span> recomputes n-gram statistics and inverse document frequency for all old memories on every call, taking 32.14 ms at N=603, whereas the cached mirror needs only 6.71 ms, about 4.8 times faster, without changing algorithmic behaviour. The cache only needs incremental updates when memory items are added, modified or change status. For a local desktop plugin the 25 ms difference has limited effect on perceived interaction, but it accumulates linearly during batch replay or when consolidating hundreds of memories at once.</p>
+  <p>The cost of dense retrieval lies mainly in encoding and runtime dependencies. Vector scanning takes only 0.76 ms, but GPU encoding of a single new memory takes 78.96 ms; at batch size 32 the average encoding time falls to 1.09 ms per item, and the model still requires 14.09 s to load, 91.4 MB of weights and Python with PyTorch. This conflicts with the zero-dependency, local and offline-install design goals of the plugin. If BGE is offered as an optional enhancement channel that falls back to the pure-JS path when the model is absent, the gain is +0.041 in nDCG@10, about +0.18 on paraphrase queries and +0.098 in bundle goldRecall.</p>
+
+  <div class="tbl-wrap">
+    <div class="tbl-cap"><b>Table 12</b>Micro-benchmark of scalability with the number of old memories (24 queries)</div>
+    <table class="data" style="font-size:8.2pt">
+      <tr><th>Number of old memories N</th><th>dsh-hybrid mirror</th><th>bm25-char</th><th>dense vector scan</th><th>bm25 index build (one-off)</th></tr>
+      <tr><td>603</td><td>9.04 ms</td><td>5.18 ms</td><td>4.89 ms</td><td>31.14 ms</td></tr>
+      <tr><td>2412</td><td>31.20 ms</td><td>18.81 ms</td><td>3.15 ms</td><td>88.83 ms</td></tr>
+      <tr><td>6030</td><td>84.81 ms</td><td>28.56 ms</td><td>5.22 ms</td><td>134.49 ms</td></tr>
+    </table>
+    <p class="tbl-note">Note Larger scales are synthesised by cloning items; means are affected by JIT and cache jitter, and the lower value of dense at 2412 than at 603 reflects timing noise at small scale. The table serves to assess order of magnitude and linear trends.</p>
+  </div>
+  <p>The cost of hybrid grows approximately linearly with the memory store, increasing 9.4 times from 603 to 6030 items. At 6000 items a single query takes about 85 ms, which remains basically usable even when everything is recomputed at each consolidation; combining caching with incremental updates could bring it close to the <span class="mono">bm25-char</span> level. BM25 index construction is a one-off 31 to 134 ms, which is acceptable and can also be persisted to disk.</p>
+  <p>Considering retrieval quality and runtime cost together, the clearest gains on the pure-JS route come from replacing the content score and caching old-item statistics. BM25-char takes about 2.12 ms per query, with nDCG@10 0.033 higher and bundle goldRecall 0.045 higher than hybrid, without adding runtime dependencies; the cached hybrid mirror takes 6.71 ms, and with an incremental index it could reduce repeated computation while retaining the topic carry mechanism. The BGE channel yields higher quality gains, but 78.96 ms single-item encoding, 14.09 s model loading and the Python dependency make it better suited as an optional enhancement that lowers average encoding time to 1.09 ms per item in batch consolidation.</p>
+</section>
+
+<!-- ============ SEC 7 ============ -->
+<section class="major" id="sec7">
+  <div class="sec-head"><div class="sec-num">7</div><h1>Discussion and Improvement Recommendations</h1></div>
+  <p>Combining the main results, ablations and efficiency data, three mechanistic findings can be summarised, followed by a list of inconsistencies between documentation and implementation and a prioritised improvement roadmap.</p>
+
+  <h2>7.1 Mechanistic Findings from the Experiments</h2>
+  <p><strong>Rank fusion is a sound direction, but both routes must be sufficiently discriminative.</strong> Treating recency as an independent expert in equal-weight RRF lowers nDCG to 0.167, and Generative Agents-style equal-weight min-max fusion lowers the nDCG of dense from 0.729 to 0.183. dsh-hybrid restricts the temporal term to a mild perturbation with α=0.95, which alleviates this problem and agrees with the engineering practice of Mem0 that treats recency as a small gain of 0.3 to 1.5. On the other hand, <span class="mono">rrf(bm25, dense)</span> reaches the highest value of 0.754 among all methods because both the lexical and semantic routes are high-precision content retrievers. The limited fusion gain of hybrid originates from the insufficient discriminative power of the content route itself, not from the fusion framework.</p>
+  <p><strong>The temporal term should not dominate recall, and multiplicative decay is unfavourable for retrieving old decisions.</strong> <span class="mono">bm25 * rec</span> corresponds to multiplying the relevance score by a temporal decay factor in time-aware retrieval; its nDCG is 0.687 and Hit@1 is 0.765, below 0.721 and 0.825 for pure <span class="mono">bm25-char</span>. Gold items in long-term memory are often old decisions from 30 to 58 days earlier, and multiplicative decay suppresses them so that newer weakly relevant items rank higher. For memory retrieval aimed at old decisions and revisions, recency is better used as a tie-breaker than as a primary relevance signal.</p>
+  <p><strong>Coverage scores are not a good substitute for standard retrieval scores.</strong> <span class="mono">relScoreIdf</span> measures relevance by the proportion of an old item covered by the new item; it normalises for long old items but lacks query-side IDF weighting, term-frequency saturation and joint document-length normalisation. It gives a high score when a short segment of an old item is fully repeated and a low score when the whole old item is partially rewritten, so its ranking behaviour differs markedly from BM25. BM25 with the same character 2- to 3-gram features raises nDCG by 0.033 and bundle goldRecall by 0.045, which indicates that replacing or fusing the content route is the most worthwhile direction to validate first.</p>
+
+  <h2>7.2 Inconsistencies between Documentation and Implementation</h2>
+  <div class="tbl-wrap">
+    <div class="tbl-cap"><b>Table 13</b>Inconsistencies between documentation and implementation to be corrected before open sourcing</div>
+    <table class="data text-table">
+      <tr><th style="width:18%">Location</th><th style="width:28%">Document statement</th><th style="width:28%">Actual code behaviour</th><th>Impact and recommendation</th></tr>
+      <tr><td>Algorithm notes (<span class="cjk">《算法说明-检索.md》</span>)</td><td>Formula rel = coh^relSharpness, default α=0.65 and halfLifeDays=14, and the half-life is said to be most worth A/B testing</td><td>0.3.4 defaults to α=0.95 and halfLifeDays=30, uses IDF-weighted coverage, quantile tiering and rank fusion, and relSharpness is not in the hybrid path</td><td>Setting α back to 0.65 as documented lowers nDCG from 0.688 to 0.575 and bundle goldRecall to 0.772; the document needs to be rewritten for the current implementation with version defaults stated</td></tr>
+      <tr><td>README line 140</td><td>Claims verification through multiple rounds of comparative experiments with very good results</td><td>The package contains no evaluation scripts, gold set or experimental data</td><td>The claim is not reproducible; add a benchmark directory to the repository or state that data are not released with the package</td></tr>
+      <tr><td>retrieval.js header</td><td>Marked v0.3.3</td><td>package and README state 0.3.4</td><td>Version identifiers need to be unified</td></tr>
+      <tr><td>retrieval.js comments</td><td>carryTopN described as the top 8 items</td><td>Default carryTopN=12</td><td>Synchronise comments with defaults</td></tr>
+      <tr><td>Half-life slider in the interface</td><td>Implies an effect on hybrid</td><td>hybrid converts to ranks first, so half-life does not change results</td><td>Show only in recency mode or change the temporal component to a form sensitive to half-life</td></tr>
+    </table>
+  </div>
+
+  <h2>7.3 Improvement Priorities</h2>
+  <div class="tbl-wrap">
+    <div class="tbl-cap"><b>Table 14</b>Improvement recommendations ordered by priority</div>
+    <table class="data text-table" style="font-size:7.85pt">
+      <tr><th style="width:7%">Priority</th><th style="width:24%">Issue</th><th style="width:38%">Recommendation</th><th>Basis</th></tr>
+      <tr><td class="c">P0</td><td>Native pickRelated recomputes basis and IDF for all old items on every call, taking 32.14 ms</td><td>Cache each old memory's contentBasis and the corpus IDF inside the plugin; invalidate and update incrementally when an item or its status changes</td><td>The same algorithm with a cached mirror takes 6.71 ms, 20.9% of the original cost, without changing behaviour</td></tr>
+      <tr><td class="c">P0</td><td>The discriminative power of the content score is lower than standard BM25 and TF-IDF</td><td>Replace relScoreIdf with BM25-char including term-frequency saturation and length normalisation, or fuse it with the existing coverage as a second route and pass through the existing tiering, rank fusion and bundle layers</td><td>bm25-char reaches nDCG 0.721 and bundle goldRecall 0.790, above 0.688 and 0.745 for hybrid, with no new dependency</td></tr>
+      <tr><td class="c">P1</td><td>At α=0.95 the temporal term has little marginal gain, while α=0.90 is better for delivery</td><td>Trial α=0.90 as the default and confirm in real memory replay</td><td>nDCG unchanged, bundle goldRecall +0.059, primaryHit +0.075</td></tr>
+      <tr><td class="c">P1</td><td>halfLifeDays does not change ranking in hybrid, yet the document calls it most worth A/B testing</td><td>Show the parameter only in recency mode and correct the document, or change the temporal component to absolute-day tiering or calibrated exponential weighting</td><td>All metrics identical across seven settings from 3 to 180 days</td></tr>
+      <tr><td class="c">P1</td><td>Queries without relevant memories still receive the full 16 irrelevant old memories</td><td>Raise the absolute threshold and add a relative check, for example bypass quantile tiering when maxRel is below 0.08 or below 3 times the median rel, returning empty or fragment topics only, and add unit tests for the threshold</td><td>Mean maxRel 0.0501, 24/24 exceed 0.02, 16 items and 5.79 topics delivered on average</td></tr>
+      <tr><td class="c">P2</td><td>neighborK=4 slightly harms goldRecall and primaryHit on this benchmark</td><td>Re-verify k=2 and k=4 on a real memory store; keep 4 if adjacency gains on real revisions hold, otherwise reduce to 2</td><td>bundle G-Rec for k=0/2/4/8 is 0.753/0.763/0.745/0.743 and primaryHit is 0.925/0.865/0.820/0.820</td></tr>
+      <tr><td class="c">P2</td><td>The 16-item budget truncates about one quarter of gold; 32 items reach 0.886</td><td>If the merge context allows, allocate budget dynamically by topic size, for example raising per-topic carry from 12 to 16 with a total budget of 24, or shrinking under low confidence</td><td>From 16 to 32, goldRecall rises from 0.745 to 0.886 while precision falls from 0.215 to 0.127</td></tr>
+      <tr><td class="c">P2</td><td>If an optional dense channel is acceptable</td><td>Provide an optional BGE second route with content-weighted RRF against BM25-char, falling back to the existing pure-JS path when the model is absent</td><td>rrf(bm25, dense) reaches nDCG 0.754 and paraphrase 0.504; requires weighing the 91.4 MB model, 14.09 s load and Python dependency</td></tr>
+    </table>
+  </div>
+  <p>The eight improvements fall into three tiers by return on effort. The two P0 items directly determine ranking quality and per-consolidation latency and can rely on the existing pure-JS dependencies, so they fit the first round of changes before open sourcing. The three P1 items concern default parameters, interface semantics and noise rejection; they are small in scope but directly affect user experience. The three P2 items depend on further validation with real memory stores and the merge stage, so the options can be retained for configuration while defaults await end-to-end experiments.</p>
+</section>
+
+<!-- ============ SEC 8 ============ -->
+<section class="major" id="sec8">
+  <div class="sec-head"><div class="sec-num">8</div><h1>Limitations and Threats to Validity</h1></div>
+  <ol>
+    <li><strong>The external validity of the synthetic benchmark is limited.</strong> The evaluation set is generated from templates with a fixed topic vocabulary and clue templates. Continuation and ambiguous queries have lexical overlap above 0.94 with old memories, which inherently favours lexical methods. The paraphrase subset contains only 35 queries, of which 15 have low overlap, so confidence intervals are wide; for example, the nDCG of dense on the low-overlap subset, 0.403, has a relatively large standard error. The authors' gold set of 182 real revision pairs and their real memory logs are not included in the package. Conclusions of this report should be read as a reproducible third-party stress test and cannot directly replace A/B tests on real data.</li>
+    <li><strong>Reference methods were not tuned by hyperparameter search.</strong> BM25 uses the common k1=1.5 and b=0.75, TF-IDF is standard cosine with log term frequency, dense uses zero-shot CLS vectors from BGE-small-zh without a retrieval instruction prefix, and RRF fixes k=60; no per-method grid search was performed. These settings may underestimate the attainable upper bound of each baseline, but they are sufficient to show that dsh-hybrid has no advantage over standard methods. The bundle selector sets no threshold for non-hybrid methods while hybrid keeps the 0.05 threshold, a difference that slightly favours the baselines but does not change the magnitude of the gap.</li>
+    <li><strong>Metric and budget definitions have boundary conditions.</strong> Delivery evaluation uses mergeOldCap=16 as a uniform budget and excludes the fragment-topic items that the plugin carries unconditionally. The budget of the real merge stage, the model context window and the model's actual utilisation of old items are not covered, and no large model is called to evaluate final merge or revision accuracy. The denominator of precision is fixed at 16 while the mean number of gold items is only 4.52, so the low absolute precision is determined by definition and should mainly be compared across methods.</li>
+    <li><strong>Latency measurements are JS micro-benchmarks.</strong> Disk I/O, plugin main-process scheduling and model calls are not measured. The 78.96 ms single-item BGE encoding is a warm GPU result at bs=1; the batch case is 1.09 ms per item (Section 6). The 0.36 ms per item for jieba covers only a single short text. The scalability experiment synthesises larger stores by cloning items and may be affected by JIT and cache jitter.</li>
+    <li><strong>The evaluation scope is limited to the retrieval and item selection layer.</strong> This report does not include downstream model merging, revision detection, JEV judgement or topic induction. Even if item selection metrics trail external baselines, actual merge accuracy still depends on how the model uses these old items, which requires end-to-end experiments.</li>
+  </ol>
+</section>
+
+<!-- ============ SEC 9 ============ -->
+<section class="major" id="sec9">
+  <div class="sec-head"><div class="sec-num">9</div><h1>Reproduction Instructions</h1></div>
+  <p>All scripts, raw data and figures are in the <span class="mono">experiments/</span> directory, report figures are in <span class="mono">experiments/figures/</span> for the Chinese report and <span class="mono">experiments/figures_en/</span> for this English report, and the figures are generated by <span class="mono">make_report_figures.py</span> and <span class="mono">make_report_figures_en.py</span>. Reproduction should use the Anaconda Python interpreter; the default <span class="mono">python</span> on PATH points to the sandbox runtime and lacks numpy and scipy.</p>
+  <div class="tbl-wrap">
+    <div class="tbl-cap"><b>Table 15</b>Reproduction files and their roles</div>
+    <table class="data text-table">
+      <tr><th style="width:30%">File</th><th>Role</th></tr>
+      <tr><td>gen_benchmark.py to benchmark.json</td><td>Generate 603 old memories, 224 query batches and gold labels with seed=20261217</td></tr>
+      <tr><td>bench_stats.py</td><td>Difficulty calibration statistics including coverage distributions, gold age and the share of invalidated items</td></tr>
+      <tr><td>prep_features.py to tokens.json / embeddings.json</td><td>jieba segmentation and CLS sentence vectors from BGE-small-zh; 853 texts in total, 512 dimensions</td></tr>
+      <tr><td>eval_retrieval.mjs to results.json / per_query.json</td><td>Per-query scoring of the 16 methods, bundle and flat delivery, ablations, scalability latency, and consistency checks between the hybrid mirror and the native plugin</td></tr>
+      <tr><td>bench_encode_latency.py to latency_dense.json</td><td>jieba segmentation and BGE query encoding latency</td></tr>
+      <tr><td>analyze_results.py to analysis.json</td><td>Wilcoxon and bootstrap tests, paraphrase strata, complementarity analysis and earlier figures</td></tr>
+      <tr><td>make_report_figures.py to figures/fig0*.png</td><td>The 9 figures used in the Chinese report with a unified palette and layout</td></tr>
+      <tr><td>make_report_figures_en.py to figures_en/fig0*.png</td><td>The 9 English figures used in this report with the same palette and layout</td></tr>
+      <tr><td>report_src/build_report_pdf.py</td><td>Print the Chinese HTML report to PDF through headless Edge and add running headers, footers, bookmarks and TOC page numbers with PyMuPDF</td></tr>
+      <tr><td>report_src/build_report_pdf_en.py</td><td>Same pipeline for this English report</td></tr>
+    </table>
+  </div>
+  <p>The reproduction commands are listed below and run in the <span class="mono">experiments</span> directory. The plugin source is extracted from <span class="mono">dsh-memo-0.3.4(1).zip</span>. The experiment did not modify the plugin source; the evaluation imports <span class="mono">pickRelated</span>, <span class="mono">contentBasis</span>, <span class="mono">relScoreIdf</span>, <span class="mono">buildIdf</span>, <span class="mono">recScore</span>, <span class="mono">rankValues</span> and other functions from <span class="mono">retrieval.js</span> directly.</p>
+  <pre class="code">&amp; "C:\Users\R9000P\anaconda3\python.exe" .\gen_benchmark.py
+&amp; "C:\Users\R9000P\anaconda3\python.exe" .\bench_stats.py
+$env:HF_HUB_OFFLINE="1"; $env:TRANSFORMERS_OFFLINE="1"
+&amp; "C:\Users\R9000P\anaconda3\python.exe" .\prep_features.py
+&amp; "C:\Users\R9000P\anaconda3\python.exe" .\bench_encode_latency.py
+node .\eval_retrieval.mjs
+&amp; "C:\Users\R9000P\anaconda3\python.exe" .\analyze_results.py
+&amp; "C:\Users\R9000P\anaconda3\python.exe" .\make_report_figures.py
+&amp; "C:\Users\R9000P\anaconda3\python.exe" .\make_report_figures_en.py
+&amp; "C:\Users\R9000P\anaconda3\python.exe" .\report_src\build_report_pdf.py
+&amp; "C:\Users\R9000P\anaconda3\python.exe" .\report_src\build_report_pdf_en.py</pre>
+</section>
+
+<!-- ============ REFERENCES ============ -->
+<section class="major" id="refs">
+  <div class="sec-head"><div class="sec-num">R</div><h1>References</h1></div>
+  <ol class="refs">
+    <li>Park J S, O'Brien J C, Cai C J, et al. Generative Agents: Interactive Simulacra of Human Behavior. UIST 2023. <span class="url">https://dl.acm.org/doi/fullHtml/10.1145/3586183.3606763</span></li>
+    <li>Zhong W, Guo L, Gao Q, et al. MemoryBank: Enhancing Large Language Models with Long-Term Memory. AAAI 2024. <span class="url">https://arxiv.org/pdf/2305.10250v3.pdf</span></li>
+    <li>Cormack G V, Clarke C L A, Büttcher S. Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods. SIGIR 2009. <span class="url">https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf</span></li>
+    <li>Robertson S, Zaragoza H. The Probabilistic Relevance Framework: BM25 and Beyond. Foundations and Trends in Information Retrieval, 2009, 3(4), 333–389. <span class="url">https://doi.org/10.1561/1500000019</span></li>
+    <li>Li X, Croft W B. Time-Based Language Models. CIKM 2003, 469–475. <span class="url">https://doi.org/10.1145/956863.956951</span></li>
+    <li>Cheng S, Arvanitis A, Hristidis V. How Fresh Do You Want Your Search Results? CIKM 2013, 1271–1280. <span class="url">https://doi.org/10.1145/2505515.2505696</span></li>
+    <li>Mem0. AI Memory Management for LLMs and Agents. <span class="url">https://mem0.ai/blog/ai-memory-management-for-llms-and-agents</span>; Memory Retrieval Strategies. <span class="url">https://mem0.ai/library/context-engineering/memory-retrieval-strategies-for-ai-agents</span></li>
+    <li>dsh-memo source package v0.3.4: retrieval.js, index.js, README.md and the algorithm notes <span class="cjk">《算法说明-检索.md》</span>, read locally.</li>
+  </ol>
+</section>
+
+</body>
+</html>

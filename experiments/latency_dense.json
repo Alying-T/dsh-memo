@@ -1,0 +1,10 @@
+{
+ "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+ "model": "BAAI/bge-small-zh-v1.5",
+ "model_size_mb": 91.4,
+ "jieba_ms_per_text": 0.36,
+ "bge_ms_per_text_bs1": 78.96,
+ "bge_ms_per_text_bs8": 3.02,
+ "bge_ms_per_text_bs32": 1.09,
+ "n_texts": 224
+}

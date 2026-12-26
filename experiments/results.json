@@ -1,0 +1,3126 @@
+{
+ "meta": {
+  "bench": {
+   "name": "dsh-memo-retrieval-benchmark",
+   "version": "1.0",
+   "now": "2026-12-17T10:00:00+08:00",
+   "seed": 20261217,
+   "note": "受控合成评测集：26 个主题 x 4 条线索 x 4 条旧条目 + 12 个碎主题，共 603 条旧记忆；224 个查询批次。"
+  },
+  "cfg": {
+   "alpha": 0.95,
+   "halfLifeDays": 30,
+   "relatedTopics": 8,
+   "relatedOldMax": 60,
+   "minWeight": 0.05,
+   "topicTopK": 4,
+   "carryTopN": 12,
+   "carryRecentN": 3,
+   "neighborK": 4,
+   "smallMax": 2,
+   "mergeOldCap": 16
+  },
+  "nEntries": 603,
+  "nQueries": 224,
+  "generatedAt": "2026-12-17T03:38:11.668Z"
+ },
+ "methods": {
+  "recency (dsh)": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.0092,
+     "continuation": 0.0095,
+     "revision": 0,
+     "paraphrase": 0.0149,
+     "ambiguous": 0.013
+    },
+    "mrr20": {
+     "overall": 0,
+     "continuation": 0,
+     "revision": 0,
+     "paraphrase": 0,
+     "ambiguous": 0
+    },
+    "hit1": {
+     "overall": 0,
+     "continuation": 0,
+     "revision": 0,
+     "paraphrase": 0,
+     "ambiguous": 0
+    },
+    "hit5": {
+     "overall": 0,
+     "continuation": 0,
+     "revision": 0,
+     "paraphrase": 0,
+     "ambiguous": 0
+    },
+    "primRecall16": {
+     "overall": 0,
+     "continuation": 0,
+     "revision": 0,
+     "paraphrase": 0,
+     "ambiguous": 0
+    },
+    "recall10": {
+     "overall": 0.0206,
+     "continuation": 0.0204,
+     "revision": 0,
+     "paraphrase": 0.0286,
+     "ambiguous": 0.0385
+    },
+    "recall20": {
+     "overall": 0.0419,
+     "continuation": 0.0397,
+     "revision": 0.0071,
+     "paraphrase": 0.0571,
+     "ambiguous": 0.0769
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.0306,
+     "primaryHit": 0.03,
+     "precision": 0.0084
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.0349,
+      "primaryHit": 0.0385,
+      "precision": 0.0102
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.0357,
+      "primaryHit": 0.0286,
+      "precision": 0.0089
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.0286,
+      "primaryHit": 0.0286,
+      "precision": 0.0071
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.0096,
+      "primaryHit": 0,
+      "precision": 0.0024
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.0356,
+     "primaryHit": 0,
+     "precision": 0.0106
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.0325,
+      "primaryHit": 0,
+      "precision": 0.0114
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0,
+      "primaryHit": 0,
+      "precision": 0
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.0571,
+      "primaryHit": 0,
+      "precision": 0.0143
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.0673,
+      "primaryHit": 0,
+      "precision": 0.0168
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "scoringMsPerQuery": 1.35,
+   "native": {
+    "msPerQuery": 1.95,
+    "all": {
+     "deliveredCount": 16,
+     "goldInDelivered": 0.095,
+     "goldRecall": 0.0206,
+     "primaryHit": 0.035,
+     "precision": 0.0059
+    },
+    "novel": {
+     "deliveredCount": 16
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldInDelivered": 0.125,
+      "goldRecall": 0.0252,
+      "primaryHit": 0.0385,
+      "precision": 0.0078
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldInDelivered": 0.1143,
+      "goldRecall": 0.0286,
+      "primaryHit": 0.0286,
+      "precision": 0.0071
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldInDelivered": 0.0286,
+      "goldRecall": 0.0071,
+      "primaryHit": 0.0286,
+      "precision": 0.0018
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldInDelivered": 0.0385,
+      "goldRecall": 0.0096,
+      "primaryHit": 0.0385,
+      "precision": 0.0024
+     },
+     "novel": {
+      "deliveredCount": 16,
+      "goldInDelivered": 0,
+      "goldRecall": 0,
+      "primaryHit": 0,
+      "precision": 0
+     }
+    }
+   }
+  },
+  "classic (dsh)": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.6788,
+     "continuation": 0.7679,
+     "revision": 0.6795,
+     "paraphrase": 0.3901,
+     "ambiguous": 0.7101
+    },
+    "mrr20": {
+     "overall": 0.8772,
+     "continuation": 1,
+     "revision": 0.8214,
+     "paraphrase": 0.4767,
+     "ambiguous": 1
+    },
+    "hit1": {
+     "overall": 0.85,
+     "continuation": 1,
+     "revision": 0.7429,
+     "paraphrase": 0.4,
+     "ambiguous": 1
+    },
+    "hit5": {
+     "overall": 0.91,
+     "continuation": 1,
+     "revision": 0.9143,
+     "paraphrase": 0.5714,
+     "ambiguous": 1
+    },
+    "primRecall16": {
+     "overall": 0.93,
+     "continuation": 1,
+     "revision": 0.9143,
+     "paraphrase": 0.6857,
+     "ambiguous": 1
+    },
+    "recall10": {
+     "overall": 0.4419,
+     "continuation": 0.4916,
+     "revision": 0.5,
+     "paraphrase": 0.2857,
+     "ambiguous": 0.375
+    },
+    "recall20": {
+     "overall": 0.4813,
+     "continuation": 0.5192,
+     "revision": 0.55,
+     "paraphrase": 0.35,
+     "ambiguous": 0.4135
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.7788,
+     "primaryHit": 0.87,
+     "precision": 0.2228
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.9014,
+      "primaryHit": 1,
+      "precision": 0.2794
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.7857,
+      "primaryHit": 0.8857,
+      "precision": 0.1964
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.3071,
+      "primaryHit": 0.3714,
+      "precision": 0.0768
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.9135,
+      "primaryHit": 1,
+      "precision": 0.2284
+     }
+    },
+    "novel": {
+     "deliveredCount": 15.7917,
+     "topics": 5.4583
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 15.91,
+     "goldRecall": 0.4731,
+     "primaryHit": 0.93,
+     "precision": 0.1373
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5156,
+      "primaryHit": 1,
+      "precision": 0.1641
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5429,
+      "primaryHit": 0.9143,
+      "precision": 0.1357
+     },
+     "paraphrase": {
+      "deliveredCount": 15.4857,
+      "goldRecall": 0.3286,
+      "primaryHit": 0.6857,
+      "precision": 0.0862
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.4038,
+      "primaryHit": 1,
+      "precision": 0.101
+     }
+    },
+    "novel": {
+     "deliveredCount": 9.5417,
+     "topics": 5.4583
+    }
+   },
+   "scoringMsPerQuery": 1.555,
+   "native": {
+    "msPerQuery": 11.771,
+    "all": {
+     "deliveredCount": 16,
+     "goldInDelivered": 2.905,
+     "goldRecall": 0.645,
+     "primaryHit": 0.88,
+     "precision": 0.1816
+    },
+    "novel": {
+     "deliveredCount": 15.3333
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldInDelivered": 3.3269,
+      "goldRecall": 0.6755,
+      "primaryHit": 0.9423,
+      "precision": 0.2079
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldInDelivered": 3,
+      "goldRecall": 0.75,
+      "primaryHit": 0.9143,
+      "precision": 0.1875
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldInDelivered": 1.8571,
+      "goldRecall": 0.4643,
+      "primaryHit": 0.6571,
+      "precision": 0.1161
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldInDelivered": 2.5,
+      "goldRecall": 0.625,
+      "primaryHit": 0.8846,
+      "precision": 0.1563
+     },
+     "novel": {
+      "deliveredCount": 15.3333,
+      "goldInDelivered": 0,
+      "goldRecall": 0,
+      "primaryHit": 0,
+      "precision": 0
+     }
+    }
+   }
+  },
+  "dsh-hybrid (0.3.3)": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.6878,
+     "continuation": 0.7897,
+     "revision": 0.6662,
+     "paraphrase": 0.3573,
+     "ambiguous": 0.7543
+    },
+    "mrr20": {
+     "overall": 0.8628,
+     "continuation": 1,
+     "revision": 0.789,
+     "paraphrase": 0.4268,
+     "ambiguous": 1
+    },
+    "hit1": {
+     "overall": 0.84,
+     "continuation": 1,
+     "revision": 0.7143,
+     "paraphrase": 0.3714,
+     "ambiguous": 1
+    },
+    "hit5": {
+     "overall": 0.895,
+     "continuation": 1,
+     "revision": 0.9143,
+     "paraphrase": 0.4857,
+     "ambiguous": 1
+    },
+    "primRecall16": {
+     "overall": 0.91,
+     "continuation": 1,
+     "revision": 0.9143,
+     "paraphrase": 0.5714,
+     "ambiguous": 1
+    },
+    "recall10": {
+     "overall": 0.4844,
+     "continuation": 0.5469,
+     "revision": 0.5143,
+     "paraphrase": 0.2786,
+     "ambiguous": 0.4712
+    },
+    "recall20": {
+     "overall": 0.5688,
+     "continuation": 0.6178,
+     "revision": 0.5929,
+     "paraphrase": 0.3857,
+     "ambiguous": 0.5865
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.745,
+     "primaryHit": 0.82,
+     "precision": 0.2153
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.8966,
+      "primaryHit": 0.9904,
+      "precision": 0.28
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.7143,
+      "primaryHit": 0.8,
+      "precision": 0.1786
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.2643,
+      "primaryHit": 0.2857,
+      "precision": 0.0661
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.8269,
+      "primaryHit": 0.8846,
+      "precision": 0.2067
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 5.7917
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 15.93,
+     "goldRecall": 0.5369,
+     "primaryHit": 0.91,
+     "precision": 0.1552
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5853,
+      "primaryHit": 1,
+      "precision": 0.1857
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5714,
+      "primaryHit": 0.9143,
+      "precision": 0.1429
+     },
+     "paraphrase": {
+      "deliveredCount": 15.6,
+      "goldRecall": 0.3571,
+      "primaryHit": 0.5714,
+      "precision": 0.0923
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5385,
+      "primaryHit": 1,
+      "precision": 0.1346
+     }
+    },
+    "novel": {
+     "deliveredCount": 10.125,
+     "topics": 5.7917
+    }
+   },
+   "scoringMsPerQuery": 6.715,
+   "native": {
+    "msPerQuery": 32.139,
+    "all": {
+     "deliveredCount": 16,
+     "goldInDelivered": 3.445,
+     "goldRecall": 0.745,
+     "primaryHit": 0.82,
+     "precision": 0.2153
+    },
+    "novel": {
+     "deliveredCount": 16
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldInDelivered": 4.4808,
+      "goldRecall": 0.8966,
+      "primaryHit": 0.9904,
+      "precision": 0.28
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldInDelivered": 2.8571,
+      "goldRecall": 0.7143,
+      "primaryHit": 0.8,
+      "precision": 0.1786
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldInDelivered": 1.0571,
+      "goldRecall": 0.2643,
+      "primaryHit": 0.2857,
+      "precision": 0.0661
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldInDelivered": 3.3077,
+      "goldRecall": 0.8269,
+      "primaryHit": 0.8846,
+      "precision": 0.2067
+     },
+     "novel": {
+      "deliveredCount": 16,
+      "goldInDelivered": 0,
+      "goldRecall": 0,
+      "primaryHit": 0,
+      "precision": 0
+     }
+    }
+   }
+  },
+  "tfidf-cos (char)": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.7181,
+     "continuation": 0.8167,
+     "revision": 0.6982,
+     "paraphrase": 0.3841,
+     "ambiguous": 0.8001
+    },
+    "mrr20": {
+     "overall": 0.8681,
+     "continuation": 1,
+     "revision": 0.801,
+     "paraphrase": 0.4451,
+     "ambiguous": 1
+    },
+    "hit1": {
+     "overall": 0.84,
+     "continuation": 1,
+     "revision": 0.7143,
+     "paraphrase": 0.3714,
+     "ambiguous": 1
+    },
+    "hit5": {
+     "overall": 0.9,
+     "continuation": 1,
+     "revision": 0.9143,
+     "paraphrase": 0.5143,
+     "ambiguous": 1
+    },
+    "primRecall16": {
+     "overall": 0.92,
+     "continuation": 1,
+     "revision": 0.9143,
+     "paraphrase": 0.6286,
+     "ambiguous": 1
+    },
+    "recall10": {
+     "overall": 0.5506,
+     "continuation": 0.619,
+     "revision": 0.5643,
+     "paraphrase": 0.3,
+     "ambiguous": 0.5962
+    },
+    "recall20": {
+     "overall": 0.6344,
+     "continuation": 0.7007,
+     "revision": 0.6286,
+     "paraphrase": 0.3857,
+     "ambiguous": 0.7115
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.7925,
+     "primaryHit": 0.87,
+     "precision": 0.2275
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.9135,
+      "primaryHit": 1,
+      "precision": 0.2849
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.7929,
+      "primaryHit": 0.9143,
+      "precision": 0.1982
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.3357,
+      "primaryHit": 0.3429,
+      "precision": 0.0839
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.9231,
+      "primaryHit": 1,
+      "precision": 0.2308
+     }
+    },
+    "novel": {
+     "deliveredCount": 15.7917,
+     "topics": 5.4583
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 15.91,
+     "goldRecall": 0.6119,
+     "primaryHit": 0.92,
+     "precision": 0.1763
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6767,
+      "primaryHit": 1,
+      "precision": 0.2127
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6143,
+      "primaryHit": 0.9143,
+      "precision": 0.1536
+     },
+     "paraphrase": {
+      "deliveredCount": 15.4857,
+      "goldRecall": 0.3571,
+      "primaryHit": 0.6286,
+      "precision": 0.0933
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6923,
+      "primaryHit": 1,
+      "precision": 0.1731
+     }
+    },
+    "novel": {
+     "deliveredCount": 9.5417,
+     "topics": 5.4583
+    }
+   },
+   "scoringMsPerQuery": 3.773,
+   "native": null
+  },
+  "bm25-char": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.7208,
+     "continuation": 0.8228,
+     "revision": 0.6922,
+     "paraphrase": 0.3814,
+     "ambiguous": 0.808
+    },
+    "mrr20": {
+     "overall": 0.863,
+     "continuation": 1,
+     "revision": 0.7914,
+     "paraphrase": 0.4255,
+     "ambiguous": 1
+    },
+    "hit1": {
+     "overall": 0.825,
+     "continuation": 1,
+     "revision": 0.6857,
+     "paraphrase": 0.3143,
+     "ambiguous": 1
+    },
+    "hit5": {
+     "overall": 0.915,
+     "continuation": 1,
+     "revision": 0.9143,
+     "paraphrase": 0.6,
+     "ambiguous": 1
+    },
+    "primRecall16": {
+     "overall": 0.92,
+     "continuation": 1,
+     "revision": 0.9143,
+     "paraphrase": 0.6286,
+     "ambiguous": 1
+    },
+    "recall10": {
+     "overall": 0.5613,
+     "continuation": 0.6322,
+     "revision": 0.5571,
+     "paraphrase": 0.3071,
+     "ambiguous": 0.625
+    },
+    "recall20": {
+     "overall": 0.6394,
+     "continuation": 0.7055,
+     "revision": 0.6214,
+     "paraphrase": 0.4,
+     "ambiguous": 0.7212
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.79,
+     "primaryHit": 0.86,
+     "precision": 0.2269
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.9135,
+      "primaryHit": 1,
+      "precision": 0.2849
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.7714,
+      "primaryHit": 0.8571,
+      "precision": 0.1929
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.3286,
+      "primaryHit": 0.3429,
+      "precision": 0.0821
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.9423,
+      "primaryHit": 1,
+      "precision": 0.2356
+     }
+    },
+    "novel": {
+     "deliveredCount": 15.7917,
+     "topics": 5.4583
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 15.91,
+     "goldRecall": 0.6188,
+     "primaryHit": 0.92,
+     "precision": 0.1782
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6827,
+      "primaryHit": 1,
+      "precision": 0.2145
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6071,
+      "primaryHit": 0.9143,
+      "precision": 0.1518
+     },
+     "paraphrase": {
+      "deliveredCount": 15.4857,
+      "goldRecall": 0.3857,
+      "primaryHit": 0.6286,
+      "precision": 0.1005
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6923,
+      "primaryHit": 1,
+      "precision": 0.1731
+     }
+    },
+    "novel": {
+     "deliveredCount": 9.5417,
+     "topics": 5.4583
+    }
+   },
+   "scoringMsPerQuery": 2.115,
+   "native": null
+  },
+  "bm25-word (jieba)": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.7168,
+     "continuation": 0.8174,
+     "revision": 0.6862,
+     "paraphrase": 0.3704,
+     "ambiguous": 0.8217
+    },
+    "mrr20": {
+     "overall": 0.8632,
+     "continuation": 1,
+     "revision": 0.8287,
+     "paraphrase": 0.3897,
+     "ambiguous": 1
+    },
+    "hit1": {
+     "overall": 0.84,
+     "continuation": 1,
+     "revision": 0.8,
+     "paraphrase": 0.2857,
+     "ambiguous": 1
+    },
+    "hit5": {
+     "overall": 0.9,
+     "continuation": 1,
+     "revision": 0.8857,
+     "paraphrase": 0.5429,
+     "ambiguous": 1
+    },
+    "primRecall16": {
+     "overall": 0.92,
+     "continuation": 1,
+     "revision": 0.8857,
+     "paraphrase": 0.6571,
+     "ambiguous": 1
+    },
+    "recall10": {
+     "overall": 0.5419,
+     "continuation": 0.6094,
+     "revision": 0.5071,
+     "paraphrase": 0.3,
+     "ambiguous": 0.6442
+    },
+    "recall20": {
+     "overall": 0.6156,
+     "continuation": 0.6815,
+     "revision": 0.6,
+     "paraphrase": 0.3786,
+     "ambiguous": 0.6923
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.8025,
+     "primaryHit": 0.89,
+     "precision": 0.2291
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.8894,
+      "primaryHit": 1,
+      "precision": 0.277
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.7571,
+      "primaryHit": 0.8571,
+      "precision": 0.1893
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.4786,
+      "primaryHit": 0.5143,
+      "precision": 0.1196
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.9519,
+      "primaryHit": 1,
+      "precision": 0.238
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.5994,
+     "primaryHit": 0.92,
+     "precision": 0.1709
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6695,
+      "primaryHit": 1,
+      "precision": 0.2079
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5786,
+      "primaryHit": 0.8857,
+      "precision": 0.1446
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.3571,
+      "primaryHit": 0.6571,
+      "precision": 0.0893
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6731,
+      "primaryHit": 1,
+      "precision": 0.1683
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "scoringMsPerQuery": 1.443,
+   "native": null
+  },
+  "bm25 * rec": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.6871,
+     "continuation": 0.8237,
+     "revision": 0.5862,
+     "paraphrase": 0.2998,
+     "ambiguous": 0.7983
+    },
+    "mrr20": {
+     "overall": 0.8084,
+     "continuation": 1,
+     "revision": 0.5977,
+     "paraphrase": 0.3073,
+     "ambiguous": 1
+    },
+    "hit1": {
+     "overall": 0.765,
+     "continuation": 1,
+     "revision": 0.4286,
+     "paraphrase": 0.2286,
+     "ambiguous": 1
+    },
+    "hit5": {
+     "overall": 0.86,
+     "continuation": 1,
+     "revision": 0.8286,
+     "paraphrase": 0.3714,
+     "ambiguous": 1
+    },
+    "primRecall16": {
+     "overall": 0.91,
+     "continuation": 1,
+     "revision": 0.8857,
+     "paraphrase": 0.6,
+     "ambiguous": 1
+    },
+    "recall10": {
+     "overall": 0.5513,
+     "continuation": 0.6322,
+     "revision": 0.5214,
+     "paraphrase": 0.3,
+     "ambiguous": 0.6058
+    },
+    "recall20": {
+     "overall": 0.64,
+     "continuation": 0.7139,
+     "revision": 0.6286,
+     "paraphrase": 0.4143,
+     "ambiguous": 0.6635
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.7669,
+     "primaryHit": 0.84,
+     "precision": 0.2213
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.9147,
+      "primaryHit": 1,
+      "precision": 0.2855
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6714,
+      "primaryHit": 0.7714,
+      "precision": 0.1679
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.3071,
+      "primaryHit": 0.3143,
+      "precision": 0.0768
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.9231,
+      "primaryHit": 1,
+      "precision": 0.2308
+     }
+    },
+    "novel": {
+     "deliveredCount": 15.7917,
+     "topics": 5.4583
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 15.91,
+     "goldRecall": 0.6075,
+     "primaryHit": 0.91,
+     "precision": 0.1763
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6827,
+      "primaryHit": 1,
+      "precision": 0.2163
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5786,
+      "primaryHit": 0.8857,
+      "precision": 0.1446
+     },
+     "paraphrase": {
+      "deliveredCount": 15.4857,
+      "goldRecall": 0.3786,
+      "primaryHit": 0.6,
+      "precision": 0.0987
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6538,
+      "primaryHit": 1,
+      "precision": 0.1635
+     }
+    },
+    "novel": {
+     "deliveredCount": 9.5417,
+     "topics": 5.4583
+    }
+   },
+   "scoringMsPerQuery": 3.56,
+   "native": null
+  },
+  "bm25 + rec (minmax 0.5)": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.5803,
+     "continuation": 0.6817,
+     "revision": 0.5011,
+     "paraphrase": 0.2679,
+     "ambiguous": 0.7017
+    },
+    "mrr20": {
+     "overall": 0.7967,
+     "continuation": 0.9952,
+     "revision": 0.5687,
+     "paraphrase": 0.284,
+     "ambiguous": 1
+    },
+    "hit1": {
+     "overall": 0.76,
+     "continuation": 0.9904,
+     "revision": 0.4286,
+     "paraphrase": 0.2286,
+     "ambiguous": 1
+    },
+    "hit5": {
+     "overall": 0.84,
+     "continuation": 1,
+     "revision": 0.7429,
+     "paraphrase": 0.3429,
+     "ambiguous": 1
+    },
+    "primRecall16": {
+     "overall": 0.865,
+     "continuation": 1,
+     "revision": 0.7714,
+     "paraphrase": 0.4571,
+     "ambiguous": 1
+    },
+    "recall10": {
+     "overall": 0.3213,
+     "continuation": 0.3245,
+     "revision": 0.3643,
+     "paraphrase": 0.2429,
+     "ambiguous": 0.3558
+    },
+    "recall20": {
+     "overall": 0.3619,
+     "continuation": 0.3522,
+     "revision": 0.3929,
+     "paraphrase": 0.3214,
+     "ambiguous": 0.4135
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.7125,
+     "primaryHit": 0.815,
+     "precision": 0.2072
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.8005,
+      "primaryHit": 0.9327,
+      "precision": 0.256
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6857,
+      "primaryHit": 0.8,
+      "precision": 0.1714
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.3929,
+      "primaryHit": 0.4,
+      "precision": 0.0982
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.8269,
+      "primaryHit": 0.9231,
+      "precision": 0.2067
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.3525,
+     "primaryHit": 0.865,
+     "precision": 0.1
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.3413,
+      "primaryHit": 1,
+      "precision": 0.1082
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.3857,
+      "primaryHit": 0.7714,
+      "precision": 0.0964
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.3143,
+      "primaryHit": 0.4571,
+      "precision": 0.0786
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.4038,
+      "primaryHit": 1,
+      "precision": 0.101
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "scoringMsPerQuery": 4.013,
+   "native": null
+  },
+  "bm25 + rec (minmax 0.95)": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.7095,
+     "continuation": 0.8114,
+     "revision": 0.6847,
+     "paraphrase": 0.3699,
+     "ambiguous": 0.7926
+    },
+    "mrr20": {
+     "overall": 0.8592,
+     "continuation": 1,
+     "revision": 0.7867,
+     "paraphrase": 0.4086,
+     "ambiguous": 1
+    },
+    "hit1": {
+     "overall": 0.82,
+     "continuation": 1,
+     "revision": 0.6857,
+     "paraphrase": 0.2857,
+     "ambiguous": 1
+    },
+    "hit5": {
+     "overall": 0.905,
+     "continuation": 1,
+     "revision": 0.9143,
+     "paraphrase": 0.5429,
+     "ambiguous": 1
+    },
+    "primRecall16": {
+     "overall": 0.92,
+     "continuation": 1,
+     "revision": 0.9143,
+     "paraphrase": 0.6286,
+     "ambiguous": 1
+    },
+    "recall10": {
+     "overall": 0.5363,
+     "continuation": 0.5986,
+     "revision": 0.55,
+     "paraphrase": 0.3071,
+     "ambiguous": 0.5769
+    },
+    "recall20": {
+     "overall": 0.6319,
+     "continuation": 0.6839,
+     "revision": 0.6143,
+     "paraphrase": 0.4214,
+     "ambiguous": 0.7308
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.8475,
+     "primaryHit": 0.93,
+     "precision": 0.2403
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.9038,
+      "primaryHit": 1,
+      "precision": 0.2806
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.85,
+      "primaryHit": 0.9429,
+      "precision": 0.2125
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6143,
+      "primaryHit": 0.6571,
+      "precision": 0.1536
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.9327,
+      "primaryHit": 1,
+      "precision": 0.2332
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.595,
+     "primaryHit": 0.92,
+     "precision": 0.1713
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6587,
+      "primaryHit": 1,
+      "precision": 0.2079
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5643,
+      "primaryHit": 0.9143,
+      "precision": 0.1411
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.3786,
+      "primaryHit": 0.6286,
+      "precision": 0.0946
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6731,
+      "primaryHit": 1,
+      "precision": 0.1683
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "scoringMsPerQuery": 3.493,
+   "native": null
+  },
+  "dense bge-small-zh": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.7292,
+     "continuation": 0.7926,
+     "revision": 0.6945,
+     "paraphrase": 0.5387,
+     "ambiguous": 0.779
+    },
+    "mrr20": {
+     "overall": 0.8924,
+     "continuation": 1,
+     "revision": 0.8088,
+     "paraphrase": 0.5765,
+     "ambiguous": 1
+    },
+    "hit1": {
+     "overall": 0.865,
+     "continuation": 1,
+     "revision": 0.7429,
+     "paraphrase": 0.4857,
+     "ambiguous": 1
+    },
+    "hit5": {
+     "overall": 0.94,
+     "continuation": 1,
+     "revision": 0.8857,
+     "paraphrase": 0.7714,
+     "ambiguous": 1
+    },
+    "primRecall16": {
+     "overall": 0.95,
+     "continuation": 1,
+     "revision": 0.9143,
+     "paraphrase": 0.8,
+     "ambiguous": 1
+    },
+    "recall10": {
+     "overall": 0.5356,
+     "continuation": 0.5493,
+     "revision": 0.5429,
+     "paraphrase": 0.4857,
+     "ambiguous": 0.5385
+    },
+    "recall20": {
+     "overall": 0.6163,
+     "continuation": 0.625,
+     "revision": 0.6071,
+     "paraphrase": 0.5714,
+     "ambiguous": 0.6538
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.8425,
+     "primaryHit": 0.945,
+     "precision": 0.2381
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.9014,
+      "primaryHit": 1,
+      "precision": 0.2782
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.7786,
+      "primaryHit": 0.9143,
+      "precision": 0.1946
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6929,
+      "primaryHit": 0.7714,
+      "precision": 0.1732
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.8942,
+      "primaryHit": 1,
+      "precision": 0.2236
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.5919,
+     "primaryHit": 0.95,
+     "precision": 0.1653
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.607,
+      "primaryHit": 1,
+      "precision": 0.1851
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5643,
+      "primaryHit": 0.9143,
+      "precision": 0.1411
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5357,
+      "primaryHit": 0.8,
+      "precision": 0.1339
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6442,
+      "primaryHit": 1,
+      "precision": 0.1611
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "scoringMsPerQuery": 0.756,
+   "native": null
+  },
+  "dense + rec (minmax 0.5)": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.1827,
+     "continuation": 0.2291,
+     "revision": 0.0447,
+     "paraphrase": 0.111,
+     "ambiguous": 0.2794
+    },
+    "mrr20": {
+     "overall": 0.1604,
+     "continuation": 0.2347,
+     "revision": 0,
+     "paraphrase": 0.0263,
+     "ambiguous": 0.2599
+    },
+    "hit1": {
+     "overall": 0.12,
+     "continuation": 0.1827,
+     "revision": 0,
+     "paraphrase": 0,
+     "ambiguous": 0.1923
+    },
+    "hit5": {
+     "overall": 0.18,
+     "continuation": 0.2596,
+     "revision": 0,
+     "paraphrase": 0.0286,
+     "ambiguous": 0.3077
+    },
+    "primRecall16": {
+     "overall": 0.295,
+     "continuation": 0.4231,
+     "revision": 0,
+     "paraphrase": 0.1429,
+     "ambiguous": 0.3846
+    },
+    "recall10": {
+     "overall": 0.2,
+     "continuation": 0.2188,
+     "revision": 0.0929,
+     "paraphrase": 0.1857,
+     "ambiguous": 0.2885
+    },
+    "recall20": {
+     "overall": 0.2688,
+     "continuation": 0.2981,
+     "revision": 0.1214,
+     "paraphrase": 0.2714,
+     "ambiguous": 0.3462
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.4038,
+     "primaryHit": 0.41,
+     "precision": 0.1188
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.4615,
+      "primaryHit": 0.5,
+      "precision": 0.1496
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.25,
+      "primaryHit": 0.1714,
+      "precision": 0.0625
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.3357,
+      "primaryHit": 0.3143,
+      "precision": 0.0839
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.4712,
+      "primaryHit": 0.5,
+      "precision": 0.1178
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.2388,
+     "primaryHit": 0.295,
+     "precision": 0.0678
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.2644,
+      "primaryHit": 0.4231,
+      "precision": 0.0817
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.1071,
+      "primaryHit": 0,
+      "precision": 0.0268
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.2357,
+      "primaryHit": 0.1429,
+      "precision": 0.0589
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.3173,
+      "primaryHit": 0.3846,
+      "precision": 0.0793
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "scoringMsPerQuery": 2.56,
+   "native": null
+  },
+  "dense + rec (minmax 0.95)": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.7321,
+     "continuation": 0.8002,
+     "revision": 0.689,
+     "paraphrase": 0.5315,
+     "ambiguous": 0.7877
+    },
+    "mrr20": {
+     "overall": 0.8856,
+     "continuation": 1,
+     "revision": 0.7886,
+     "paraphrase": 0.5577,
+     "ambiguous": 1
+    },
+    "hit1": {
+     "overall": 0.855,
+     "continuation": 1,
+     "revision": 0.7143,
+     "paraphrase": 0.4571,
+     "ambiguous": 1
+    },
+    "hit5": {
+     "overall": 0.925,
+     "continuation": 1,
+     "revision": 0.8857,
+     "paraphrase": 0.6857,
+     "ambiguous": 1
+    },
+    "primRecall16": {
+     "overall": 0.95,
+     "continuation": 1,
+     "revision": 0.9143,
+     "paraphrase": 0.8,
+     "ambiguous": 1
+    },
+    "recall10": {
+     "overall": 0.5463,
+     "continuation": 0.5673,
+     "revision": 0.5429,
+     "paraphrase": 0.4786,
+     "ambiguous": 0.5577
+    },
+    "recall20": {
+     "overall": 0.62,
+     "continuation": 0.637,
+     "revision": 0.6,
+     "paraphrase": 0.5714,
+     "ambiguous": 0.6442
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.8563,
+     "primaryHit": 0.95,
+     "precision": 0.2422
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.9135,
+      "primaryHit": 1,
+      "precision": 0.2825
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.8214,
+      "primaryHit": 0.9429,
+      "precision": 0.2054
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.7143,
+      "primaryHit": 0.7714,
+      "precision": 0.1786
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.8654,
+      "primaryHit": 1,
+      "precision": 0.2163
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.6038,
+     "primaryHit": 0.95,
+     "precision": 0.1691
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6202,
+      "primaryHit": 1,
+      "precision": 0.1899
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5786,
+      "primaryHit": 0.9143,
+      "precision": 0.1446
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.55,
+      "primaryHit": 0.8,
+      "precision": 0.1375
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6442,
+      "primaryHit": 1,
+      "precision": 0.1611
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "scoringMsPerQuery": 2.388,
+   "native": null
+  },
+  "rrf(bm25, rec) k=60": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.1666,
+     "continuation": 0.2175,
+     "revision": 0.0727,
+     "paraphrase": 0.083,
+     "ambiguous": 0.2019
+    },
+    "mrr20": {
+     "overall": 0.0907,
+     "continuation": 0.1103,
+     "revision": 0.0646,
+     "paraphrase": 0.0534,
+     "ambiguous": 0.0978
+    },
+    "hit1": {
+     "overall": 0,
+     "continuation": 0,
+     "revision": 0,
+     "paraphrase": 0,
+     "ambiguous": 0
+    },
+    "hit5": {
+     "overall": 0.06,
+     "continuation": 0.0865,
+     "revision": 0,
+     "paraphrase": 0.0286,
+     "ambiguous": 0.0769
+    },
+    "primRecall16": {
+     "overall": 0.81,
+     "continuation": 0.9712,
+     "revision": 0.6286,
+     "paraphrase": 0.4857,
+     "ambiguous": 0.8462
+    },
+    "recall10": {
+     "overall": 0.3169,
+     "continuation": 0.3882,
+     "revision": 0.1929,
+     "paraphrase": 0.1786,
+     "ambiguous": 0.3846
+    },
+    "recall20": {
+     "overall": 0.5656,
+     "continuation": 0.6286,
+     "revision": 0.5286,
+     "paraphrase": 0.3857,
+     "ambiguous": 0.6058
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.5781,
+     "primaryHit": 0.625,
+     "precision": 0.1719
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6767,
+      "primaryHit": 0.7404,
+      "precision": 0.2218
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.4071,
+      "primaryHit": 0.4571,
+      "precision": 0.1018
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.4143,
+      "primaryHit": 0.4286,
+      "precision": 0.1036
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6346,
+      "primaryHit": 0.6538,
+      "precision": 0.1587
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.51,
+     "primaryHit": 0.825,
+     "precision": 0.145
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5793,
+      "primaryHit": 0.9712,
+      "precision": 0.1785
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.4357,
+      "primaryHit": 0.6857,
+      "precision": 0.1089
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.3357,
+      "primaryHit": 0.5143,
+      "precision": 0.0839
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5673,
+      "primaryHit": 0.8462,
+      "precision": 0.1418
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "scoringMsPerQuery": 3.883,
+   "native": null
+  },
+  "rrf(bm25, rec) w=0.95/0.05": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.6771,
+     "continuation": 0.7803,
+     "revision": 0.6561,
+     "paraphrase": 0.3661,
+     "ambiguous": 0.7111
+    },
+    "mrr20": {
+     "overall": 0.7875,
+     "continuation": 0.9279,
+     "revision": 0.7333,
+     "paraphrase": 0.3998,
+     "ambiguous": 0.8205
+    },
+    "hit1": {
+     "overall": 0.68,
+     "continuation": 0.8558,
+     "revision": 0.5714,
+     "paraphrase": 0.2857,
+     "ambiguous": 0.6538
+    },
+    "hit5": {
+     "overall": 0.9,
+     "continuation": 1,
+     "revision": 0.8857,
+     "paraphrase": 0.5429,
+     "ambiguous": 1
+    },
+    "primRecall16": {
+     "overall": 0.92,
+     "continuation": 1,
+     "revision": 0.9143,
+     "paraphrase": 0.6286,
+     "ambiguous": 1
+    },
+    "recall10": {
+     "overall": 0.5413,
+     "continuation": 0.6058,
+     "revision": 0.5357,
+     "paraphrase": 0.3143,
+     "ambiguous": 0.5962
+    },
+    "recall20": {
+     "overall": 0.6094,
+     "continuation": 0.6743,
+     "revision": 0.5929,
+     "paraphrase": 0.3929,
+     "ambiguous": 0.6635
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.7819,
+     "primaryHit": 0.86,
+     "precision": 0.2241
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.8618,
+      "primaryHit": 0.9615,
+      "precision": 0.2704
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.65,
+      "primaryHit": 0.7429,
+      "precision": 0.1625
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5643,
+      "primaryHit": 0.6,
+      "precision": 0.1411
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.9327,
+      "primaryHit": 0.9615,
+      "precision": 0.2332
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.585,
+     "primaryHit": 0.92,
+     "precision": 0.1681
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.649,
+      "primaryHit": 1,
+      "precision": 0.2043
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5571,
+      "primaryHit": 0.9143,
+      "precision": 0.1393
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.3714,
+      "primaryHit": 0.6286,
+      "precision": 0.0929
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6538,
+      "primaryHit": 1,
+      "precision": 0.1635
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "scoringMsPerQuery": 4.125,
+   "native": null
+  },
+  "rrf(bm25, dense) k=60": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.7539,
+     "continuation": 0.8268,
+     "revision": 0.7379,
+     "paraphrase": 0.5036,
+     "ambiguous": 0.8207
+    },
+    "mrr20": {
+     "overall": 0.8975,
+     "continuation": 1,
+     "revision": 0.8365,
+     "paraphrase": 0.578,
+     "ambiguous": 1
+    },
+    "hit1": {
+     "overall": 0.875,
+     "continuation": 1,
+     "revision": 0.7714,
+     "paraphrase": 0.5143,
+     "ambiguous": 1
+    },
+    "hit5": {
+     "overall": 0.92,
+     "continuation": 1,
+     "revision": 0.9143,
+     "paraphrase": 0.6286,
+     "ambiguous": 1
+    },
+    "primRecall16": {
+     "overall": 0.95,
+     "continuation": 1,
+     "revision": 0.9714,
+     "paraphrase": 0.7429,
+     "ambiguous": 1
+    },
+    "recall10": {
+     "overall": 0.5875,
+     "continuation": 0.6346,
+     "revision": 0.5857,
+     "paraphrase": 0.4214,
+     "ambiguous": 0.625
+    },
+    "recall20": {
+     "overall": 0.6569,
+     "continuation": 0.6911,
+     "revision": 0.65,
+     "paraphrase": 0.55,
+     "ambiguous": 0.6731
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.8231,
+     "primaryHit": 0.92,
+     "precision": 0.2344
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.869,
+      "primaryHit": 0.9712,
+      "precision": 0.2722
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.8,
+      "primaryHit": 0.9143,
+      "precision": 0.2
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.7071,
+      "primaryHit": 0.7714,
+      "precision": 0.1768
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.8269,
+      "primaryHit": 0.9231,
+      "precision": 0.2067
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.6325,
+     "primaryHit": 0.955,
+     "precision": 0.1788
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6683,
+      "primaryHit": 1,
+      "precision": 0.2067
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6214,
+      "primaryHit": 0.9714,
+      "precision": 0.1554
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.5071,
+      "primaryHit": 0.7714,
+      "precision": 0.1268
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6731,
+      "primaryHit": 1,
+      "precision": 0.1683
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "scoringMsPerQuery": 3.279,
+   "native": null
+  },
+  "rrf(bm25, dense, rec) k=60": {
+   "ranking": {
+    "ndcg10": {
+     "overall": 0.5191,
+     "continuation": 0.5859,
+     "revision": 0.4654,
+     "paraphrase": 0.3174,
+     "ambiguous": 0.596
+    },
+    "mrr20": {
+     "overall": 0.4021,
+     "continuation": 0.4495,
+     "revision": 0.352,
+     "paraphrase": 0.2209,
+     "ambiguous": 0.5237
+    },
+    "hit1": {
+     "overall": 0.125,
+     "continuation": 0.1442,
+     "revision": 0.0857,
+     "paraphrase": 0.0286,
+     "ambiguous": 0.2308
+    },
+    "hit5": {
+     "overall": 0.87,
+     "continuation": 0.9712,
+     "revision": 0.8,
+     "paraphrase": 0.5714,
+     "ambiguous": 0.9615
+    },
+    "primRecall16": {
+     "overall": 0.94,
+     "continuation": 1,
+     "revision": 0.9714,
+     "paraphrase": 0.6857,
+     "ambiguous": 1
+    },
+    "recall10": {
+     "overall": 0.5756,
+     "continuation": 0.6238,
+     "revision": 0.5571,
+     "paraphrase": 0.4071,
+     "ambiguous": 0.6346
+    },
+    "recall20": {
+     "overall": 0.6419,
+     "continuation": 0.6791,
+     "revision": 0.6071,
+     "paraphrase": 0.5143,
+     "ambiguous": 0.7115
+    }
+   },
+   "bundle16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.8175,
+     "primaryHit": 0.895,
+     "precision": 0.2334
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.8846,
+      "primaryHit": 0.9808,
+      "precision": 0.277
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.7571,
+      "primaryHit": 0.8286,
+      "precision": 0.1893
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6214,
+      "primaryHit": 0.6571,
+      "precision": 0.1554
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.8942,
+      "primaryHit": 0.9615,
+      "precision": 0.2236
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "flat16": {
+    "all": {
+     "deliveredCount": 16,
+     "goldRecall": 0.6225,
+     "primaryHit": 0.94,
+     "precision": 0.1769
+    },
+    "byCategory": {
+     "continuation": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6635,
+      "primaryHit": 1,
+      "precision": 0.2067
+     },
+     "revision": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6071,
+      "primaryHit": 0.9714,
+      "precision": 0.1518
+     },
+     "paraphrase": {
+      "deliveredCount": 16,
+      "goldRecall": 0.4786,
+      "primaryHit": 0.6857,
+      "precision": 0.1196
+     },
+     "ambiguous": {
+      "deliveredCount": 16,
+      "goldRecall": 0.6731,
+      "primaryHit": 1,
+      "precision": 0.1683
+     }
+    },
+    "novel": {
+     "deliveredCount": 16,
+     "topics": 8
+    }
+   },
+   "scoringMsPerQuery": 5.094,
+   "native": null
+  }
+ },
+ "consistency": {
+  "hybridBundleVsNative": {
+   "jaccard": 1,
+   "exactQueries": 224
+  }
+ },
+ "scale": {
+  "603": {
+   "hybridMs": 9.04,
+   "bm25CharMs": 5.18,
+   "denseScanMs": 4.89,
+   "bm25BuildMs": 31.14
+  },
+  "2412": {
+   "hybridMs": 31.2,
+   "bm25CharMs": 18.81,
+   "denseScanMs": 3.15,
+   "bm25BuildMs": 88.83
+  },
+  "6030": {
+   "hybridMs": 84.81,
+   "bm25CharMs": 28.56,
+   "denseScanMs": 5.22,
+   "bm25BuildMs": 134.49
+  }
+ },
+ "ablation": {
+  "alpha": [
+   {
+    "alpha": 0,
+    "overall": {
+     "ndcg10": 0.0092,
+     "mrr20": 0,
+     "hit1": 0,
+     "hit5": 0,
+     "primRecall16": 0,
+     "goldRecall": 0.0306,
+     "primaryHit": 0.03,
+     "precision": 0.0084
+    },
+    "continuation": {
+     "ndcg10": 0.0095,
+     "primRecall16": 0
+    },
+    "revision": {
+     "ndcg10": 0,
+     "primRecall16": 0
+    },
+    "paraphrase": {
+     "ndcg10": 0.0149,
+     "primRecall16": 0
+    },
+    "ambiguous": {
+     "ndcg10": 0.013,
+     "primRecall16": 0
+    },
+    "novelDelivered": 16,
+    "rawLinearRecShare": 1
+   },
+   {
+    "alpha": 0.5,
+    "overall": {
+     "ndcg10": 0.3226,
+     "mrr20": 0.2956,
+     "hit1": 0.175,
+     "hit5": 0.43,
+     "primRecall16": 0.695,
+     "goldRecall": 0.6044,
+     "primaryHit": 0.66,
+     "precision": 0.1763
+    },
+    "continuation": {
+     "ndcg10": 0.3836,
+     "primRecall16": 0.8269
+    },
+    "revision": {
+     "ndcg10": 0.2375,
+     "primRecall16": 0.7143
+    },
+    "paraphrase": {
+     "ndcg10": 0.22,
+     "primRecall16": 0.4
+    },
+    "ambiguous": {
+     "ndcg10": 0.3313,
+     "primRecall16": 0.5385
+    },
+    "novelDelivered": 16,
+    "rawLinearRecShare": 0.9931
+   },
+   {
+    "alpha": 0.65,
+    "overall": {
+     "ndcg10": 0.5751,
+     "mrr20": 0.6512,
+     "hit1": 0.495,
+     "hit5": 0.865,
+     "primRecall16": 0.885,
+     "goldRecall": 0.7719,
+     "primaryHit": 0.845,
+     "precision": 0.2225
+    },
+    "continuation": {
+     "ndcg10": 0.6791,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.521,
+     "primRecall16": 0.8571
+    },
+    "paraphrase": {
+     "ndcg10": 0.3194,
+     "primRecall16": 0.4857
+    },
+    "ambiguous": {
+     "ndcg10": 0.576,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16,
+    "rawLinearRecShare": 0.9883
+   },
+   {
+    "alpha": 0.8,
+    "overall": {
+     "ndcg10": 0.6729,
+     "mrr20": 0.8374,
+     "hit1": 0.8,
+     "hit5": 0.885,
+     "primRecall16": 0.9,
+     "goldRecall": 0.7975,
+     "primaryHit": 0.885,
+     "precision": 0.2281
+    },
+    "continuation": {
+     "ndcg10": 0.7853,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6381,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3481,
+     "primRecall16": 0.5143
+    },
+    "ambiguous": {
+     "ndcg10": 0.7076,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16,
+    "rawLinearRecShare": 0.978
+   },
+   {
+    "alpha": 0.9,
+    "overall": {
+     "ndcg10": 0.6881,
+     "mrr20": 0.861,
+     "hit1": 0.84,
+     "hit5": 0.885,
+     "primRecall16": 0.91,
+     "goldRecall": 0.8038,
+     "primaryHit": 0.895,
+     "precision": 0.2297
+    },
+    "continuation": {
+     "ndcg10": 0.7932,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6621,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3523,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7544,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16,
+    "rawLinearRecShare": 0.9593
+   },
+   {
+    "alpha": 0.95,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.745,
+     "primaryHit": 0.82,
+     "precision": 0.2153
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16,
+    "rawLinearRecShare": 0.9331
+   },
+   {
+    "alpha": 1,
+    "overall": {
+     "ndcg10": 0.6851,
+     "mrr20": 0.8629,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.7406,
+     "primaryHit": 0.82,
+     "precision": 0.2141
+    },
+    "continuation": {
+     "ndcg10": 0.7856,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6675,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3516,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7559,
+     "primRecall16": 1
+    },
+    "novelDelivered": 15.7917,
+    "rawLinearRecShare": 0
+   }
+  ],
+  "halfLife": [
+   {
+    "halfLifeDays": 3,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.745,
+     "primaryHit": 0.82,
+     "precision": 0.2153
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16
+   },
+   {
+    "halfLifeDays": 7,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.745,
+     "primaryHit": 0.82,
+     "precision": 0.2153
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16
+   },
+   {
+    "halfLifeDays": 14,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.745,
+     "primaryHit": 0.82,
+     "precision": 0.2153
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16
+   },
+   {
+    "halfLifeDays": 30,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.745,
+     "primaryHit": 0.82,
+     "precision": 0.2153
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16
+   },
+   {
+    "halfLifeDays": 60,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.745,
+     "primaryHit": 0.82,
+     "precision": 0.2153
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16
+   },
+   {
+    "halfLifeDays": 90,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.745,
+     "primaryHit": 0.82,
+     "precision": 0.2153
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16
+   },
+   {
+    "halfLifeDays": 180,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.745,
+     "primaryHit": 0.82,
+     "precision": 0.2153
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16
+   }
+  ],
+  "relMode": [
+   {
+    "mode": "tier",
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.745,
+     "primaryHit": 0.82,
+     "precision": 0.2153
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16
+   },
+   {
+    "mode": "plain",
+    "overall": {
+     "ndcg10": 0.5689,
+     "mrr20": 0.596,
+     "hit1": 0.375,
+     "hit5": 0.885,
+     "primRecall16": 0.91,
+     "goldRecall": 0.6481,
+     "primaryHit": 0.72,
+     "precision": 0.1913
+    },
+    "continuation": {
+     "ndcg10": 0.6533,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.5835,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3268,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.5371,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16
+   },
+   {
+    "mode": "rawlinear",
+    "overall": {
+     "ndcg10": 0.6655,
+     "mrr20": 0.8296,
+     "hit1": 0.805,
+     "hit5": 0.855,
+     "primRecall16": 0.885,
+     "goldRecall": 0.7663,
+     "primaryHit": 0.86,
+     "precision": 0.22
+    },
+    "continuation": {
+     "ndcg10": 0.7894,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6257,
+     "primRecall16": 0.8571
+    },
+    "paraphrase": {
+     "ndcg10": 0.2695,
+     "primRecall16": 0.4857
+    },
+    "ambiguous": {
+     "ndcg10": 0.7563,
+     "primRecall16": 1
+    },
+    "novelDelivered": 14.7083
+   },
+   {
+    "mode": "noidf",
+    "overall": {
+     "ndcg10": 0.6859,
+     "mrr20": 0.8539,
+     "hit1": 0.82,
+     "hit5": 0.895,
+     "primRecall16": 0.915,
+     "goldRecall": 0.735,
+     "primaryHit": 0.815,
+     "precision": 0.2125
+    },
+    "continuation": {
+     "ndcg10": 0.7891,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6713,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3528,
+     "primRecall16": 0.6
+    },
+    "ambiguous": {
+     "ndcg10": 0.7415,
+     "primRecall16": 1
+    },
+    "novelDelivered": 15.625
+   }
+  ],
+  "neighborK": [
+   {
+    "neighborK": 0,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.7531,
+     "primaryHit": 0.925,
+     "precision": 0.2156
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 14.125
+   },
+   {
+    "neighborK": 2,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.7625,
+     "primaryHit": 0.865,
+     "precision": 0.2197
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 15.6667
+   },
+   {
+    "neighborK": 4,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.745,
+     "primaryHit": 0.82,
+     "precision": 0.2153
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16
+   },
+   {
+    "neighborK": 8,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.7425,
+     "primaryHit": 0.82,
+     "precision": 0.2147
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16
+   }
+  ],
+  "budget": [
+   {
+    "budget": 8,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.5962,
+     "primaryHit": 0.805,
+     "precision": 0.3419
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 8
+   },
+   {
+    "budget": 16,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.745,
+     "primaryHit": 0.82,
+     "precision": 0.2153
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 16
+   },
+   {
+    "budget": 32,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.8863,
+     "primaryHit": 0.905,
+     "precision": 0.127
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 30.125
+   },
+   {
+    "budget": 60,
+    "overall": {
+     "ndcg10": 0.6878,
+     "mrr20": 0.8628,
+     "hit1": 0.84,
+     "hit5": 0.895,
+     "primRecall16": 0.91,
+     "goldRecall": 0.9563,
+     "primaryHit": 0.96,
+     "precision": 0.0724
+    },
+    "continuation": {
+     "ndcg10": 0.7897,
+     "primRecall16": 1
+    },
+    "revision": {
+     "ndcg10": 0.6662,
+     "primRecall16": 0.9143
+    },
+    "paraphrase": {
+     "ndcg10": 0.3573,
+     "primRecall16": 0.5714
+    },
+    "ambiguous": {
+     "ndcg10": 0.7543,
+     "primRecall16": 1
+    },
+    "novelDelivered": 50.625
+   }
+  ]
+ },
+ "novelDiag": {
+  "meanMaxRel": 0.0501,
+  "fracMaxRelGe002": 1,
+  "meanDelivered": 16,
+  "fullCarryFrac": 1,
+  "meanTopics": 5.79
+ },
+ "example": {
+  "queryId": "q105",
+  "query": [
+   "不再按 14 天的半衰期计算新鲜度，统一改回 30 天，算法说明里的默认值也要同步。"
+  ],
+  "gold": [
+   "把记忆检索的新鲜度半衰期定为 14 天，超过两周的旧条目时间分减半。",
+   "在 7 本记忆本上离线回放了半衰期 14 天和 30 天的差异，改口对召回只差 2 对。",
+   "半衰期设得太短时，三周前的旧决定会被时间分直接压下去。",
+   "等收集完真实改口样本，再对半衰期做一次网格搜索。"
+  ],
+  "pluginTopics": [
+   "检索算法设计",
+   "Nginx 与服务器运维",
+   "专利稿撰写",
+   "开源发布准备",
+   "dsh-memo 插件开发",
+   "英文论文润色",
+   "崩坏星穹铁道",
+   "KDD 论文实验"
+  ]
+ }
+}

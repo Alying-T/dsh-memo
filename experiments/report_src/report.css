@@ -1,0 +1,407 @@
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+
+:root {
+  --ink: #17191b;
+  --navy: #203746;
+  --navy-2: #2b4657;
+  --bronze: #925638;
+  --bronze-soft: #c58a66;
+  --muted: #555e64;
+  --faint: #7a8288;
+  --line: #cbd2d6;
+  --hair: #ded9d1;
+  --paper: #fbfaf7;
+  --warm-tint: #f8f2eb;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Times New Roman", "SimSun", "STSong", serif;
+  font-size: 10.15pt;
+  line-height: 1.79;
+  color: var(--ink);
+  text-rendering: optimizeLegibility;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  font-variant-numeric: tabular-nums;
+}
+
+p { margin: 0 0 6.5pt; text-indent: 2.05em; text-align: justify; orphans: 2; widows: 2; }
+p.noindent { text-indent: 0; }
+p.keep { break-inside: avoid; page-break-inside: avoid; }
+strong { font-family: "SimHei", "STSong", sans-serif; font-weight: 400; color: #111; }
+.accent { color: var(--bronze); font-weight: 700; }
+.mono { font-family: "Consolas", "SimSun", monospace; font-size: 0.90em; letter-spacing: 0; color: #263846; }
+
+/* ============ Cover ============ */
+.cover {
+  height: 255mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  page-break-after: always;
+  break-after: page;
+  overflow: hidden;
+}
+.cover-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-bottom: 0.6pt solid var(--navy);
+  padding-bottom: 6pt;
+  font-family: "SimHei", sans-serif;
+  font-size: 8.2pt;
+  letter-spacing: 0.22em;
+  color: var(--navy);
+}
+.cover-head .en { font-family: Georgia, "Times New Roman", serif; font-size: 7.1pt; letter-spacing: 0.22em; color: #6f767b; }
+.cover-hero {
+  background: var(--navy);
+  color: #fff;
+  padding: 29pt 30pt 31pt;
+  border-top: 3.2pt solid var(--bronze);
+}
+.cover-kicker {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 7.7pt;
+  letter-spacing: 0.27em;
+  color: #d5a17e;
+  margin-bottom: 17pt;
+}
+.cover-hero h1 {
+  font-family: "STZhongsong", "STSong", "SimSun", serif;
+  font-weight: 400;
+  font-size: 30pt;
+  line-height: 1.32;
+  letter-spacing: 0.035em;
+  margin: 0 0 14pt;
+  color: #ffffff;
+}
+.cover-hero .sub {
+  font-family: "STSong", "SimSun", serif;
+  font-size: 12.4pt;
+  color: #ccd7dd;
+  margin: 0;
+  letter-spacing: 0.055em;
+  line-height: 1.65;
+  text-indent: 0;
+}
+.cover-body { display: flex; flex-direction: column; gap: 17pt; }
+.cover-lead .lead-label {
+  font-family: "SimHei", sans-serif;
+  font-size: 8.5pt;
+  letter-spacing: 0.24em;
+  color: var(--bronze);
+  margin-bottom: 5pt;
+}
+.cover-lead p { text-indent: 0; font-size: 10.2pt; line-height: 1.85; color: #2e363b; margin: 0 0 5pt; text-align: justify; }
+.cover-lead .verdict { color: #1a1a1a; padding-left: 10pt; border-left: 2.2pt solid var(--bronze); }
+.cover-meta { width: 100%; border-collapse: collapse; font-family: "SimSun", "STSong", serif; font-size: 9.25pt; }
+.cover-meta td { padding: 6.3pt 0; border-top: 0.4pt solid #d5d0c7; vertical-align: top; color: #293137; line-height: 1.55; }
+.cover-meta tr:last-child td { border-bottom: 0.4pt solid #d5d0c7; }
+.cover-meta td.k {
+  width: 25mm;
+  font-family: "SimHei", sans-serif;
+  font-size: 7.9pt;
+  letter-spacing: 0.16em;
+  color: #5e6870;
+  padding-top: 8.5pt;
+}
+.cover-foot {
+  border-top: 0.6pt solid var(--navy);
+  padding-top: 7pt;
+  display: flex;
+  justify-content: space-between;
+  font-family: "STSong", "SimSun", serif;
+  font-size: 8.2pt;
+  color: #5a6166;
+  letter-spacing: 0.05em;
+}
+
+/* ============ Front matter ============ */
+.page-break { break-after: page; page-break-after: always; height: 0; }
+.abstract-head { text-align: center; margin: 5mm 0 8mm; }
+.abstract-head .zh {
+  font-family: "SimHei", sans-serif;
+  font-size: 17pt;
+  letter-spacing: 0.58em;
+  margin-left: 0.58em;
+  color: #162a36;
+  font-weight: 400;
+}
+.abstract-head .rule { width: 27mm; height: 1.2pt; background: var(--bronze); margin: 8pt auto 5pt; }
+.abstract-head .en {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 7.3pt;
+  letter-spacing: 0.34em;
+  color: #7d8387;
+}
+.abstract-page p { font-size: 10.1pt; line-height: 1.84; margin-bottom: 7pt; }
+.keywords {
+  margin: 9pt 0 13pt;
+  padding: 7pt 0;
+  border-top: 0.5pt solid #c8c2b8;
+  border-bottom: 0.5pt solid #c8c2b8;
+  font-size: 9.35pt;
+  line-height: 1.7;
+  text-indent: 0;
+  color: #2c3236;
+  text-align: left;
+}
+.keywords b { font-family: "SimHei", sans-serif; font-weight: 400; letter-spacing: 0.14em; color: var(--navy); margin-right: 6pt; }
+.sub-head {
+  display: flex;
+  align-items: center;
+  gap: 9pt;
+  margin: 13pt 0 7pt;
+  font-family: "SimHei", sans-serif;
+  font-size: 10.9pt;
+  letter-spacing: 0.12em;
+  color: var(--navy);
+  font-weight: 400;
+}
+.sub-head::after { content: none; }
+.findings { counter-reset: fd; margin: 0; padding: 0; list-style: none; }
+.findings li {
+  position: relative;
+  padding-left: 22pt;
+  margin-bottom: 6pt;
+  font-size: 9.95pt;
+  line-height: 1.78;
+  text-align: justify;
+}
+.findings li::before {
+  counter-increment: fd;
+  content: "（" counter(fd) "）";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "STSong", serif;
+  color: var(--bronze);
+  font-size: 9.7pt;
+}
+.findings li .lead-in { font-family: "SimHei", sans-serif; font-weight: 400; color: #142631; }
+
+/* ============ TOC ============ */
+.toc-page .abstract-head { margin: 3mm 0 6mm; }
+.toc { margin-top: 1mm; }
+.toc-row { display: flex; align-items: baseline; padding: 3.6pt 0 2pt; }
+.toc-row .t { font-family: "SimHei", sans-serif; font-size: 9.8pt; font-weight: 400; color: #172c39; letter-spacing: 0.03em; }
+.toc-row .dots { flex: 1; margin: 0 5pt 3.2pt; }
+.toc-row .pg { font-family: "Times New Roman", serif; font-size: 9.3pt; color: #30363a; min-width: 18pt; text-align: right; }
+.toc-row.lv1 { border-top: 0.4pt solid #d8d2c9; margin-top: 0.8pt; padding-top: 4.2pt; }
+.toc-row.lv1.first { border-top: 0.9pt solid var(--navy); margin-top: 0; }
+.toc-row.lv2 { padding: 1.8pt 0 0.9pt 20pt; }
+.toc-row.lv2 .t { font-family: "STSong", "SimSun", serif; font-size: 9.0pt; color: #3b4145; letter-spacing: 0; }
+.toc-row.lv2 .pg { font-size: 8.8pt; color: #5b6165; }
+.toc-row.lv2 .dots { margin-bottom: 2.5pt; }
+.toc-note {
+  margin-top: 6mm;
+  padding-top: 7pt;
+  border-top: 0.5pt solid var(--line);
+  font-size: 8.6pt;
+  color: #5d6368;
+  line-height: 1.75;
+  text-indent: 0;
+}
+
+/* ============ Sections ============ */
+section.major { break-before: page; page-break-before: always; }
+.sec-head {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 11pt;
+  border-top: 1.3pt solid var(--navy);
+  padding: 9pt 0 6pt;
+  margin: 0 0 16pt;
+}
+.sec-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4pt;
+  height: 0.4pt;
+  background: var(--navy);
+}
+.sec-num {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22.5pt;
+  font-weight: 700;
+  color: var(--bronze);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.sec-head h1 {
+  font-family: "SimHei", sans-serif;
+  font-size: 16.5pt;
+  font-weight: 400;
+  letter-spacing: 0.09em;
+  color: #142833;
+  margin: 0;
+  line-height: 1.2;
+}
+h2 {
+  font-family: "SimHei", sans-serif;
+  font-weight: 400;
+  font-size: 11.5pt;
+  letter-spacing: 0.04em;
+  color: #1a303f;
+  margin: 14pt 0 7pt;
+  padding-bottom: 3.5pt;
+  border-bottom: 0.5pt solid #c3cbd1;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+h3 {
+  font-family: "SimHei", sans-serif;
+  font-weight: 400;
+  font-size: 10.5pt;
+  letter-spacing: 0.03em;
+  color: #243c4d;
+  margin: 11pt 0 3pt;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+h3::before { content: ""; display: inline-block; width: 2pt; height: 8pt; background: var(--bronze); margin-right: 6pt; vertical-align: -0.3pt; }
+section.compact p { font-size: 9.55pt; line-height: 1.62; margin-bottom: 4.5pt; }
+section.compact h2 { margin: 9pt 0 5pt; font-size: 11pt; }
+section.compact table.text-table { font-size: 8.05pt; line-height: 1.48; }
+section.compact table.text-table td, section.compact table.text-table th { padding: 3.2pt 5pt; }
+
+ul, ol { margin: 2pt 0 8pt; padding-left: 20pt; }
+li { margin: 0 0 4pt; text-align: justify; }
+.tight li { margin-bottom: 2pt; }
+
+/* ============ Figures ============ */
+figure { margin: 7pt 0 9pt; break-inside: avoid; page-break-inside: avoid; }
+figure img {
+  display: block;
+  width: 86%;
+  height: auto;
+  margin: 0 auto;
+  border: 0.4pt solid #d8d5cf;
+  background: #fff;
+}
+figure.compact-fig img { width: 82%; }
+figure.narrow img { width: 68%; }
+.compact-block figure { margin: 5pt 0 7pt; }
+.compact-block figure img { width: 82%; }
+.compact-block figure.narrow img { width: 64%; }
+.compact-block p { margin: 5pt 0; }
+.compact-block table.data th,
+.compact-block table.data td { padding-top: 2.6pt; padding-bottom: 2.6pt; }
+.compact-block .tbl-wrap { margin: 6pt 0 8pt; }
+figcaption {
+  font-family: "SimSun", "STSong", serif;
+  font-size: 8.8pt;
+  color: #454d52;
+  text-align: center;
+  margin-top: 5pt;
+  line-height: 1.55;
+}
+figcaption b { font-family: "SimHei", sans-serif; font-weight: 400; color: var(--navy); margin-right: 3pt; }
+
+/* ============ Tables ============ */
+.tbl-wrap { margin: 9pt 0 11pt; break-inside: avoid; page-break-inside: avoid; }
+.tbl-cap {
+  font-family: "SimHei", sans-serif;
+  font-size: 8.9pt;
+  text-align: center;
+  margin: 0 0 5pt;
+  color: #172c39;
+  letter-spacing: 0.03em;
+}
+.tbl-cap b { font-weight: 400; margin-right: 7pt; }
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Times New Roman", "SimSun", "STSong", serif;
+  font-size: 8.2pt;
+  line-height: 1.46;
+  color: #17191b;
+}
+table.data th {
+  font-family: "SimHei", "SimSun", sans-serif;
+  font-weight: 400;
+  background: #f3f4f2;
+  color: #162a36;
+  padding: 4.2pt 4pt;
+  border: none;
+  border-bottom: 0.65pt solid var(--navy);
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  letter-spacing: 0.015em;
+}
+table.data tr:first-child th { border-top: 1.35pt solid var(--navy); }
+table.data td {
+  padding: 3.4pt 4pt;
+  border: none;
+  border-bottom: 0.35pt solid #ddd8cf;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+table.data td:first-child, table.data th:first-child { text-align: left; }
+table.data td.l { text-align: left; white-space: normal; }
+table.data tr:last-child td { border-bottom: 1.35pt solid var(--navy); }
+table.data tr.hl td { background: var(--warm-tint); color: #4a2a18; font-weight: 400; }
+table.data tr.hl td:first-child { font-family: "SimHei", sans-serif; font-weight: 400; color: #8a4420; }
+.tbl-note {
+  font-family: "SimSun", "STSong", serif;
+  font-size: 8pt;
+  color: #50585e;
+  line-height: 1.66;
+  margin: 5pt 0 0;
+  text-indent: 0;
+}
+table.text-table { font-size: 8.4pt; line-height: 1.52; }
+table.text-table td { white-space: normal; text-align: left; padding: 3.6pt 5pt; vertical-align: top; }
+table.text-table th { white-space: normal; padding: 4pt 5pt; }
+table.text-table td.c { text-align: center; }
+
+/* ============ Code ============ */
+pre.code {
+  background: #f8f6f2;
+  border: 0.4pt solid #d8d2c9;
+  border-left: 2.4pt solid var(--bronze);
+  padding: 9pt 11pt;
+  font-family: "Consolas", "STSong", monospace;
+  font-size: 8.15pt;
+  line-height: 1.68;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: #26343e;
+  margin: 7pt 0 8pt;
+}
+
+/* ============ References ============ */
+.refs { list-style: none; counter-reset: ref; padding: 0; margin: 7pt 0 0; }
+.refs li {
+  position: relative;
+  padding-left: 23pt;
+  font-size: 8.85pt;
+  line-height: 1.76;
+  margin-bottom: 6.5pt;
+  color: #2d3236;
+  text-align: left;
+}
+.refs li::before {
+  counter-increment: ref;
+  content: "[" counter(ref) "]";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Times New Roman", serif;
+  color: var(--navy);
+}
+.url { font-family: "Times New Roman", "STSong", serif; color: #274a5c; word-break: break-all; font-size: 0.95em; }
+.small { font-size: 8.8pt; color: var(--muted); }
+#sec7 h2 { margin: 9pt 0 5pt; }
+#sec7 .tbl-wrap { margin: 7pt 0 8pt; }
+#sec7 table.text-table { font-size: 8.1pt; line-height: 1.46; }
+#sec7 table.text-table td { padding: 2.9pt 4.5pt; }
+#sec7 table.text-table th { padding: 3.4pt 4.5pt; }

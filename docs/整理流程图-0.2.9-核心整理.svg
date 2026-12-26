@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1724" viewBox="0 0 1760 1724">
+<rect width="1760" height="1724" fill="#f6f8fc"/>
+<text x="36" y="48" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="24" font-weight="700" fill="#141d30">dsh-memo v0.2.9 · 核心整理流程图（一次 /memo 发生了什么）</text>
+<text x="36" y="76" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13.5" fill="#52607a">十步里只有 ①记录、③合并、④并筐、⑤拆筐 调模型；工具流水、混合检索、原子落盘与汇报全部本地 0 模型成本</text>
+<g transform="translate(1290, 34)">
+<rect x="0" y="0" width="96" height="24" rx="6" fill="#eef4ff" stroke="#4a78d0"/><text x="48" y="16" text-anchor="middle" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#3362bd">本地 0 模型</text>
+<rect x="108" y="0" width="96" height="24" rx="6" fill="#fff4eb" stroke="#d97324"/><text x="156" y="16" text-anchor="middle" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#c25e12">调用模型</text>
+<rect x="216" y="0" width="96" height="24" rx="6" fill="#ecf9f2" stroke="#289460"/><text x="264" y="16" text-anchor="middle" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#1e7a4d">落盘写入</text>
+<rect x="324" y="0" width="106" height="24" rx="6" fill="#f4f0ff" stroke="#7a56d6"/><text x="377" y="16" text-anchor="middle" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#633ec4">前端 / 汇报</text>
+</g>
+<g>
+<rect x="36" y="112" width="1020" height="132" rx="12" fill="#eef4ff" stroke="#4a78d0" stroke-width="1.6"/>
+<rect x="50" y="124" width="46" height="22" rx="6" fill="#3362bd"/>
+<text x="73" y="139" text-anchor="middle" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff">S0</text>
+<text x="106" y="140" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#141d30">命令入口与全局锁</text>
+<text x="1040" y="139" text-anchor="end" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#3362bd">纯本地 · 0 模型</text>
+<text x="52" y="170" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 对话里输入 /memo（已取消 2 分钟冷却，随时可重跑）或设置页点「整理」触发 POST {action:'run', sid}</text>
+<text x="52" y="192" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 检查 runtime.running 全局锁：撞锁时区分当前场 vs 后台自动整理，避免并发踩踏</text>
+<rect x="50" y="214" width="992" height="22" rx="5" fill="#ffffff" fill-opacity="0.82" stroke="#4a78d0" stroke-opacity="0.35" stroke-width="1"/>
+<text x="58" y="229" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="11.5" fill="#3a4c6b">关联文件：dsh-memo/index.js (commands / startCurrent)</text>
+</g>
+<line x1="546" y1="244" x2="546" y2="259" stroke="#7c8ea8" stroke-width="2"/>
+<polygon points="546,266 540.5,257 551.5,257" fill="#7c8ea8"/>
+<g>
+<rect x="36" y="266" width="1020" height="132" rx="12" fill="#eef4ff" stroke="#4a78d0" stroke-width="1.6"/>
+<rect x="50" y="278" width="46" height="22" rx="6" fill="#3362bd"/>
+<text x="73" y="293" text-anchor="middle" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff">S1</text>
+<text x="106" y="294" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#141d30">定位本子与双游标</text>
+<text x="1040" y="293" text-anchor="end" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#3362bd">纯本地 · 0 模型</text>
+<text x="52" y="324" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 定位当前工作区 memory/&lt;对话名&gt;/（侧边栏改名后文件夹自动重命名跟随，撞名补 -2）</text>
+<text x="52" y="346" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 拆出独立双游标：lastSeq 管对话记录进度，lastToolSeq 管工具流水进度——互不干扰、彻底幂等</text>
+<rect x="50" y="368" width="992" height="22" rx="5" fill="#ffffff" fill-opacity="0.82" stroke="#4a78d0" stroke-opacity="0.35" stroke-width="1"/>
+<text x="58" y="383" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="11.5" fill="#3a4c6b">关联文件：memory/.state.json · memory/&lt;对话名&gt;/记忆.md</text>
+</g>
+<line x1="546" y1="398" x2="546" y2="413" stroke="#7c8ea8" stroke-width="2"/>
+<polygon points="546,420 540.5,411 551.5,411" fill="#7c8ea8"/>
+<g>
+<rect x="36" y="420" width="1020" height="132" rx="12" fill="#eef4ff" stroke="#4a78d0" stroke-width="1.6"/>
+<rect x="50" y="432" width="46" height="22" rx="6" fill="#3362bd"/>
+<text x="73" y="447" text-anchor="middle" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff">S2</text>
+<text x="106" y="448" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#141d30">读日志切段 + 失败缺口自愈</text>
+<text x="1040" y="447" text-anchor="end" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#3362bd">纯本地 · 0 模型</text>
+<text x="52" y="478" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· sessionQuery.readSession 只拉取 seq &gt; lastSeq 的新事件；并自动提取历史 failedRanges 缺口优先补跑</text>
+<text x="52" y="500" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· chunkItems 按消息边界每 12,000 字切一段（单条截断 400 字）；末尾纯工具/系统事件 seq 挂到末段不丢</text>
+<rect x="50" y="522" width="992" height="22" rx="5" fill="#ffffff" fill-opacity="0.82" stroke="#4a78d0" stroke-opacity="0.35" stroke-width="1"/>
+<text x="58" y="537" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="11.5" fill="#3a4c6b">关联文件：DSH sessionQuery · dsh-memo/index.js (renderItems / chunkItems)</text>
+</g>
+<line x1="546" y1="552" x2="546" y2="567" stroke="#7c8ea8" stroke-width="2"/>
+<polygon points="546,574 540.5,565 551.5,565" fill="#7c8ea8"/>
+<g>
+<rect x="36" y="574" width="1020" height="132" rx="12" fill="#ecf9f2" stroke="#289460" stroke-width="1.6"/>
+<rect x="50" y="586" width="46" height="22" rx="6" fill="#1e7a4d"/>
+<text x="73" y="601" text-anchor="middle" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff">⓪</text>
+<text x="106" y="602" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#141d30">工具调用流水旁录（独立主记录）</text>
+<text x="1040" y="601" text-anchor="end" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#1e7a4d">纯本地 · 0 模型</text>
+<text x="52" y="632" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· collectToolEvents 识别 DSH 原生 tool/call + tool/result，按 callId 配对；相邻同参连击合并为（×N）</text>
+<text x="52" y="654" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 写入 工具.md（头部汇总表 + 流水行），超 2000 行自动将最旧一半滚入 工具-归档.md，随即推进 lastToolSeq</text>
+<rect x="50" y="676" width="992" height="22" rx="5" fill="#ffffff" fill-opacity="0.82" stroke="#289460" stroke-opacity="0.35" stroke-width="1"/>
+<text x="58" y="691" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="11.5" fill="#3a4c6b">关联文件：memory/&lt;对话名&gt;/工具.md · memory/&lt;对话名&gt;/工具-归档.md · memory/.state.json</text>
+</g>
+<line x1="546" y1="706" x2="546" y2="721" stroke="#7c8ea8" stroke-width="2"/>
+<polygon points="546,728 540.5,719 551.5,719" fill="#7c8ea8"/>
+<g>
+<rect x="36" y="728" width="1020" height="154" rx="12" fill="#fff4eb" stroke="#d97324" stroke-width="1.6"/>
+<rect x="50" y="740" width="46" height="22" rx="6" fill="#c25e12"/>
+<text x="73" y="755" text-anchor="middle" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff">①</text>
+<text x="106" y="756" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#141d30">分段记录（record）</text>
+<text x="1040" y="755" text-anchor="end" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#c25e12">调模型 · 6k → 20k token</text>
+<text x="52" y="786" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 逐段调用 askRecord 提取 {profile, items:[{time, type, text}]}（type ∈ 决定 / 事实 / 认知）</text>
+<text x="52" y="808" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 每段完成立即 appendFile 追加至 记忆.md 并保存 lastSeq；失败原地退避 3s/8s，仍败写占位 + 记 failedRanges</text>
+<text x="52" y="830" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 余额不足（quotaAbort）或连续 3 段失败（hardAbort）立刻落盘占位并熔断，不污染整本</text>
+<rect x="50" y="852" width="992" height="22" rx="5" fill="#ffffff" fill-opacity="0.82" stroke="#d97324" stroke-opacity="0.35" stroke-width="1"/>
+<text x="58" y="867" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="11.5" fill="#3a4c6b">关联文件：dsh-memo/index.js (askRecord) · memory/&lt;对话名&gt;/记忆.md · memory/.state.json</text>
+</g>
+<line x1="546" y1="882" x2="546" y2="897" stroke="#7c8ea8" stroke-width="2"/>
+<polygon points="546,904 540.5,895 551.5,895" fill="#7c8ea8"/>
+<g>
+<rect x="36" y="904" width="1020" height="132" rx="12" fill="#eef4ff" stroke="#4a78d0" stroke-width="1.6"/>
+<rect x="50" y="916" width="46" height="22" rx="6" fill="#3362bd"/>
+<text x="73" y="931" text-anchor="middle" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff">②</text>
+<text x="106" y="932" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#141d30">本地混合检索挑旧条目（hybrid）</text>
+<text x="1040" y="931" text-anchor="end" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#3362bd">纯本地 · 0 模型</text>
+<text x="52" y="962" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 输入本轮新条目 + 已有带主题旧条目：2~3 字 n-gram + IDF 加权覆盖率 + 30 天半衰期 + 批内分位分层秩融合</text>
+<text x="52" y="984" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· Top-4 均值选前 8 主题，每主题带「高分前 12 ∪ 最近 3 ∪ 同主题时间相邻 ±4 邻域」，总上限 60（质量预设 200）</text>
+<rect x="50" y="1006" width="992" height="22" rx="5" fill="#ffffff" fill-opacity="0.82" stroke="#4a78d0" stroke-opacity="0.35" stroke-width="1"/>
+<text x="58" y="1021" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="11.5" fill="#3a4c6b">关联文件：dsh-memo/retrieval.js (pickRelated / relScoreIdf / parseTime)</text>
+</g>
+<line x1="546" y1="1036" x2="546" y2="1051" stroke="#7c8ea8" stroke-width="2"/>
+<polygon points="546,1058 540.5,1049 551.5,1049" fill="#7c8ea8"/>
+<g>
+<rect x="36" y="1058" width="1020" height="154" rx="12" fill="#fff4eb" stroke="#d97324" stroke-width="1.6"/>
+<rect x="50" y="1070" width="46" height="22" rx="6" fill="#c25e12"/>
+<text x="73" y="1085" text-anchor="middle" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff">③</text>
+<text x="106" y="1086" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#141d30">分批合并与改口检测（assign）</text>
+<text x="1040" y="1085" text-anchor="end" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#c25e12">调模型 · 12k → 20k token</text>
+<text x="52" y="1116" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 新条目 + 挑出的旧条目每 20 条一批送 askAssign；主题 &gt;100 个时启用 Top 100 宽松预筛（命中 99.4%，砍 85% token）</text>
+<text x="52" y="1138" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 模型返回 assign(打主题) / supersede(旧条标 [失效:时间] 不删原文) / drop(删完全重复) / rewrite(合并碎条)</text>
+<text x="52" y="1160" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 失败批次攒入 deferred 队列本轮末尾重试，预算按真实 io.calls（含重试）封顶</text>
+<rect x="50" y="1182" width="992" height="22" rx="5" fill="#ffffff" fill-opacity="0.82" stroke="#d97324" stroke-opacity="0.35" stroke-width="1"/>
+<text x="58" y="1197" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="11.5" fill="#3a4c6b">关联文件：dsh-memo/retrieval.js (prefilterTopicNames) · dsh-memo/index.js (askAssign / applyPlan)</text>
+</g>
+<line x1="546" y1="1212" x2="546" y2="1227" stroke="#7c8ea8" stroke-width="2"/>
+<polygon points="546,1234 540.5,1225 551.5,1225" fill="#7c8ea8"/>
+<g>
+<rect x="36" y="1234" width="1020" height="132" rx="12" fill="#fff4eb" stroke="#d97324" stroke-width="1.6"/>
+<rect x="50" y="1246" width="46" height="22" rx="6" fill="#c25e12"/>
+<text x="73" y="1261" text-anchor="middle" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff">④⑤</text>
+<text x="106" y="1262" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#141d30">并筐（收碎）与 拆筐（分大）</text>
+<text x="1040" y="1261" text-anchor="end" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#c25e12">调模型 · 12k → 20k token</text>
+<text x="52" y="1292" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· ④ 并筐：≤2 条的碎主题整组送 askMergeSmall（上限 200 条），问「哪些讲同一件事」并统一主题名</text>
+<text x="52" y="1314" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· ⑤ 拆筐：&gt;12 条的大主题单独送 askSplitTopic 按阶段拆成 2~5 组（每轮最多拆 3 个防死循环）</text>
+<rect x="50" y="1336" width="992" height="22" rx="5" fill="#ffffff" fill-opacity="0.82" stroke="#d97324" stroke-opacity="0.35" stroke-width="1"/>
+<text x="58" y="1351" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="11.5" fill="#3a4c6b">关联文件：dsh-memo/index.js (askMergeSmall / askSplitTopic / applySplit)</text>
+</g>
+<line x1="546" y1="1366" x2="546" y2="1381" stroke="#7c8ea8" stroke-width="2"/>
+<polygon points="546,1388 540.5,1379 551.5,1379" fill="#7c8ea8"/>
+<g>
+<rect x="36" y="1388" width="1020" height="132" rx="12" fill="#ecf9f2" stroke="#289460" stroke-width="1.6"/>
+<rect x="50" y="1400" width="46" height="22" rx="6" fill="#1e7a4d"/>
+<text x="73" y="1415" text-anchor="middle" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff">⑥</text>
+<text x="106" y="1416" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#141d30">全量原子落盘与视图重建</text>
+<text x="1040" y="1415" text-anchor="end" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#1e7a4d">纯本地 · .tmp + rename</text>
+<text x="52" y="1446" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 原子重写 记忆.md（名片 + 主题清单 + 时间流水），同步重建 主题视图.md（按主题聚块供 AI 速读）</text>
+<text x="52" y="1468" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 原子刷新 目录.md（保留尾部跨对话区）、开关.md，并把阶段耗时 / token / 花费 / 检索留痕写入 .state.json</text>
+<rect x="50" y="1490" width="992" height="22" rx="5" fill="#ffffff" fill-opacity="0.82" stroke="#289460" stroke-opacity="0.35" stroke-width="1"/>
+<text x="58" y="1505" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="11.5" fill="#3a4c6b">关联文件：记忆.md · 主题视图.md · 目录.md · 开关.md · .state.json</text>
+</g>
+<line x1="546" y1="1520" x2="546" y2="1535" stroke="#7c8ea8" stroke-width="2"/>
+<polygon points="546,1542 540.5,1533 551.5,1533" fill="#7c8ea8"/>
+<g>
+<rect x="36" y="1542" width="1020" height="132" rx="12" fill="#f4f0ff" stroke="#7a56d6" stroke-width="1.6"/>
+<rect x="50" y="1554" width="46" height="22" rx="6" fill="#633ec4"/>
+<text x="73" y="1569" text-anchor="middle" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff">⑦</text>
+<text x="106" y="1570" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#141d30">双端结果汇报</text>
+<text x="1040" y="1569" text-anchor="end" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#633ec4">聊天卡片 + 浮层气泡</text>
+<text x="52" y="1600" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 聊天区发插件卡片（postRunReport，核对 sid，按 ok / partial / quota / aborted 区分文案与花费估算）</text>
+<text x="52" y="1622" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13" fill="#25324a">· 右下角原生皮肤气泡翻面展示：这段主要在做什么 + 条数 / 耗时 / 本轮花费（异常态常驻不自动消失）</text>
+<rect x="50" y="1644" width="992" height="22" rx="5" fill="#ffffff" fill-opacity="0.82" stroke="#7a56d6" stroke-opacity="0.35" stroke-width="1"/>
+<text x="58" y="1659" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="11.5" fill="#3a4c6b">关联文件：dsh-memo/index.js (postRunReport) · dsh-memo/lib/client.js (MemoCard)</text>
+</g>
+<g>
+<rect x="1088" y="112" width="636" height="445" rx="12" fill="#ffffff" stroke="#d7e0ef" stroke-width="1.4"/>
+<rect x="1088" y="112" width="636" height="34" rx="12" fill="#3362bd" fill-opacity="0.1"/>
+<rect x="1088" y="134" width="636" height="12" fill="#3362bd" fill-opacity="0.1"/>
+<text x="1106" y="135" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#141d30">核心检索算法速览（dsh-memo/retrieval.js）</text>
+<text x="1106" y="160" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13.5" font-weight="700" fill="#3362bd">1. 文本切片与 IDF 加权覆盖率</text>
+<text x="1106" y="182" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12.8" fill="#2b3952">每条文本切 2~3 字 n-gram 做 L1 归一化（无需中文分词）</text>
+<text x="1106" y="203" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12.8" fill="#2b3952">idf(g) = ln((n - df(g) + 0.5) / (df(g) + 0.5) + 1)</text>
+<text x="1106" y="224" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="12" fill="#2b3952">rel = Σ idf(g)·min(a_g, b_g) / Σ idf(g)·a_g  ∈ [0, 1]</text>
+<text x="1106" y="255" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13.5" font-weight="700" fill="#3362bd">2. 指数半衰新鲜度（支持 YYYY-MM-DD 与 MM-DD HH:MM）</text>
+<text x="1106" y="277" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="12" fill="#2b3952">rec = 0.5 ^ (ageDays / 30)   （30 天前新鲜度折半）</text>
+<text x="1106" y="308" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13.5" font-weight="700" fill="#3362bd">3. 批内分位分档 + 层内秩 + 时间秩融合</text>
+<text x="1106" y="330" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="12" fill="#2b3952">前 1% → [0.85, 1.00] · 前 10% → [0.55, 0.70] · &gt;0 → [0.25, 0.40]</text>
+<text x="1106" y="351" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="12" fill="#2b3952">W = 0.95 · relRank + 0.05 · recRank   （失效条目再 ×0.5）</text>
+<text x="1106" y="372" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12.8" fill="#2b3952">W &lt; minWeight(0.05) 直接过滤，解决量级失配问题</text>
+<text x="1106" y="403" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13.5" font-weight="700" fill="#3362bd">4. 主题选优与改口邻域扩张</text>
+<text x="1106" y="425" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12.8" fill="#2b3952">topicScore = 该主题合格条目 W 前 4 条均值 → 取前 8 主题</text>
+<text x="1106" y="446" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12.8" fill="#2b3952">每主题带：W 前 12 条 ∪ 最近 3 条 ∪ 时间相邻 ±4 条 → 截断 60 条</text>
+<text x="1106" y="477" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13.5" font-weight="700" fill="#3362bd">5. Top 100 主题名宽松预筛（0.2.9 新增）</text>
+<text x="1106" y="499" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12.8" fill="#2b3952">主题 &gt;100 时，先保送本批旧条目已有主题，其余按双向 n-gram</text>
+<text x="1106" y="520" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12.8" fill="#2b3952">覆盖率补足 100 个（7 本 1165 主题实测命中 99.4%，省 85% token）</text>
+</g>
+<g>
+<rect x="1088" y="581" width="636" height="265" rx="12" fill="#ffffff" stroke="#d7e0ef" stroke-width="1.4"/>
+<rect x="1088" y="581" width="636" height="34" rx="12" fill="#1e7a4d" fill-opacity="0.1"/>
+<rect x="1088" y="603" width="636" height="12" fill="#1e7a4d" fill-opacity="0.1"/>
+<text x="1106" y="604" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#141d30">磁盘文件地图（一场对话一个目录）</text>
+<text x="1106" y="629" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13.5" font-weight="700" fill="#1e7a4d">工作区 memory/ 根目录</text>
+<text x="1106" y="651" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12.8" fill="#2b3952">.state.json      唯一状态真值（lastSeq / lastToolSeq / failedRanges / lastDiag）</text>
+<text x="1106" y="672" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12.8" fill="#2b3952">目录.md          跨对话总索引（系统提示引导新对话先读它）</text>
+<text x="1106" y="693" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12.8" fill="#2b3952">开关.md          各对话自动开关状态视图（派生）</text>
+<text x="1106" y="724" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13.5" font-weight="700" fill="#1e7a4d">每场对话 memory/&lt;对话名&gt;/</text>
+<text x="1106" y="746" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12.8" fill="#2b3952">记忆.md          唯一正文账本：只追加/改标签/标失效，不删历史</text>
+<text x="1106" y="767" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12.8" fill="#2b3952">主题视图.md      按主题聚块的派生视图，供 AI 按主题速读</text>
+<text x="1106" y="788" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12.8" fill="#2b3952">工具.md          工具调用旁录（汇总表 + 流水，0 模型开销）</text>
+<text x="1106" y="809" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12.8" fill="#2b3952">工具-归档.md     流水超 2000 行时滚入的完整历史归档</text>
+</g>
+<g>
+<rect x="1088" y="870" width="636" height="244" rx="12" fill="#ffffff" stroke="#d7e0ef" stroke-width="1.4"/>
+<rect x="1088" y="870" width="636" height="34" rx="12" fill="#c25e12" fill-opacity="0.1"/>
+<rect x="1088" y="892" width="636" height="12" fill="#c25e12" fill-opacity="0.1"/>
+<text x="1106" y="893" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#141d30">容错、成本与安全防线</text>
+<text x="1106" y="918" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13.5" font-weight="700" fill="#c25e12">两层重试 + 熔断</text>
+<text x="1106" y="940" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="12" fill="#2b3952">· 格式重试：空输出 / 半截 JSON / 截断 → 额度提至 20k 再试一次</text>
+<text x="1106" y="961" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="12" fill="#2b3952">· 抖动重试：TRANSPORT / RATE_LIMIT / SERVER → 退避 0.7s / 1.4s</text>
+<text x="1106" y="982" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="12" fill="#2b3952">· 余额不足（ACCOUNT_QUOTA）或连续 3 段/3 批失败 → 立刻熔断</text>
+<text x="1106" y="1013" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="13.5" font-weight="700" fill="#c25e12">模型钉死与真实预算</text>
+<text x="1106" y="1035" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="12" fill="#2b3952">· 默认钉死 deepseek-official / deepseek-flash（绝不跟会话默认模型）</text>
+<text x="1106" y="1056" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="12" fill="#2b3952">· 费用估算：空闲 1/4 元、工作日高峰 2/8 元每百万 token</text>
+<text x="1106" y="1077" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace" font-size="12" fill="#2b3952">· 自动整理预算 maxCallsPerRun = 40 按真实 io.calls（含重试）计费</text>
+</g>
+</svg>

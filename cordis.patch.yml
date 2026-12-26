@@ -1,0 +1,41 @@
+﻿# dsh-memo 默认配置模板（由 DSH profile bundle 自动加载）。
+# provider / model 留空表示「自动对齐」：启动与运行时自动从你在 DSH 已配好的模型中
+# 优先选择最优 Flash / 轻量模型；也可随时在「设置 → 记忆」下拉框中手动指定。
+# relational 区为混合检索（内容相关 × 时间衰减）的出厂默认参数。
+- insert:
+    - id: memo
+      name: '@local/dsh-memo'
+      config:
+        dailyAt: '03:00'
+        provider: ''                     # 空 = 自动对齐（优先从已配模型中选最优 Flash）
+        model: ''                        # 空 = 自动对齐（可在设置页下拉框随时手动指定）
+        mergeReasoning: 'off'            # 合并/并筐/拆筐默认关闭思考，防止过度思考耗费几十秒
+        recordReasoning: ''              # 记录阶段默认跟随模型（保留轻量思考不漏事）
+        maxCharsPerEntry: 400
+        catchUpDelayMs: 120000
+        # 检索参数（详见 retrieval.js 头部注释 与 面板契约.md）
+        relational:
+          algorithm: hybrid     # hybrid / classic（旧滑窗）/ recency（纯时间）
+          alpha: 0.95           # 0.2.1 起量级分层秩融合，α 才真正有效
+          halfLifeDays: 30      # 新鲜度半衰期（天）
+          relatedTopics: 8      # 合并时最多带几个命中主题进模型（参数扫描：8 比 5 命中高 11 点）
+          relatedOldMax: 60     # 旧条目带上限（扫描：200→60 载荷减半、各项指标反升）
+          minWeight: 0.05       # 低于此得分（0~1）的旧条目不带
+          topicTopK: 4          # 主题分 = 合格条目前 K 条 W 均值
+          carryTopN: 12         # 每主题最多带 W 前几条
+          carryRecentN: 3       # 0.2.1：每主题无条件带最近几条（改口检测）
+          neighborK: 4          # 邻域扩张——同主题时间相邻 ±N 条也带上（改口成对；0=关）
+          crossCarryMax: 0      # 0.2.5 默认关：不带其他本同主题参考（调大即开）
+        # 跨对话归纳（0.2.3）：派生层 memory\归纳\，本体不动；详见 0.2.3改动说明.md
+        distillEvery: auto            # auto=每日自动后 / boot=开机 / manual=只 /memo 归纳
+        distillMaxConfirm: 0          # 0.2.5 默认 0=不确认跨本主题（调大即开）
+        distillMaxSummary: 0          # 0.2.5 默认 0=不写归纳段（调大即开）
+        distillCandidateTop: 80       # 候选池上限（封顶防 O(n²)）
+        distillMinScore: 0.15         # 候选对最低主题名相关度
+        # JEV 本地判官（0.3.4 移植自 0.3.0）：判断类调用（归纳异名确认）先走本地
+        # AutoTrust/JEV 9B 决策模型（jev-judge/jev_judge.py 起的 /decide 服务），0 云端 token；
+        # JEV 拿不准（true/false 概率都 < jevMinProb）或服务没起 → 那批自动回退大模型，不报错。
+        judgeMode: llm                # llm=全走大模型（默认，同 0.3.3）/ jev=判断先走本地 JEV / off=全关
+        jevEndpoint: 'http://127.0.0.1:8642'   # 判官服务地址；没起时该批自动回退大模型
+        jevMinProb: 0.6               # JEV 敢判门槛（双侧门控：判是/判否都看它）；低于它回退大模型
+        jevTimeoutMs: 60000           # JEV 单题超时（本地 4-bit 9B 一次判定 ~几秒到几十秒）

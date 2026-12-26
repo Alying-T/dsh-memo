@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>阶段总览 · 长期记忆</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f0f2f6;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text: #111827;
+      --text-2: #5b6475;
+      --text-3: #8a93a5;
+      --accent: #4c6ef5;
+      --accent-soft: rgba(76, 110, 245, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.11);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 20px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #111318;
+        --surface: #181b22;
+        --surface-2: #20242e;
+        --border: rgba(255, 255, 255, 0.08);
+        --border-strong: rgba(255, 255, 255, 0.16);
+        --text: #eef1f6;
+        --text-2: #9ca5b8;
+        --text-3: #6c7486;
+        --accent: #6c8cff;
+        --accent-soft: rgba(108, 140, 255, 0.16);
+        --ok: #4ade80;
+        --ok-soft: rgba(74, 222, 128, 0.14);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.14);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.14);
+        --purple: #a78bfa;
+        --purple-soft: rgba(167, 139, 250, 0.16);
+        --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #111318;
+      --surface: #181b22;
+      --surface-2: #20242e;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #eef1f6;
+      --text-2: #9ca5b8;
+      --text-3: #6c7486;
+      --accent: #6c8cff;
+      --accent-soft: rgba(108, 140, 255, 0.16);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── 左侧对话栏 ── */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      overflow: hidden;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 2px 8px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11.5px; color: var(--text-3); }
+
+    .sb-search {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .sb-search:focus { border-color: var(--accent); }
+
+    .sb-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-right: 2px;
+    }
+    .sb-section {
+      font-size: 11px;
+      color: var(--text-3);
+      padding: 8px 10px 4px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .nb-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    .nb-btn:hover { background: var(--surface-2); }
+    .nb-btn.active {
+      background: var(--accent-soft);
+      border-color: color-mix(in oklab, var(--accent) 35%, transparent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .nb-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .nb-badge {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-2);
+      flex-shrink: 0;
+    }
+    .nb-btn.active .nb-badge {
+      background: color-mix(in oklab, var(--accent) 22%, transparent);
+      color: var(--accent);
+    }
+    .nb-badge.zero { opacity: 0.45; }
+
+    /* ── 右侧主区域 ── */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 14px 28px;
+      background: color-mix(in oklab, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .scope-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+    .content {
+      padding: 22px 28px 48px;
+      max-width: 1080px;
+      width: 100%;
+    }
+
+    /* ── 阶段速览卡 ── */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .hero-headline {
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .hero-what {
+      margin-top: 8px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface-2);
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .kpis {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--text-3); }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    /* ── 二级视图切换 ── */
+    .subtabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .subtab-list { display: flex; gap: 4px; }
+    .subtab {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 9px 14px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      margin-bottom: -1px;
+    }
+    .subtab:hover { color: var(--text); }
+    .subtab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+    .subtab-count {
+      margin-left: 5px;
+      font-size: 11.5px;
+      color: var(--text-3);
+      font-variant-numeric: tabular-nums;
+    }
+    .subtab.active .subtab-count { color: var(--accent); }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-2);
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-title:first-child { margin-top: 0; }
+
+    /* ── 条目卡片与标签 ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .entry-list { display: flex; flex-direction: column; gap: 8px; }
+    .entry-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+    }
+    .entry-row.stale { opacity: 0.55; text-decoration: line-through; }
+    .entry-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+    .entry-body { flex: 1; min-width: 0; }
+    .entry-text { font-size: 13.5px; color: var(--text); word-break: break-word; }
+    .entry-time { font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      line-height: 1.5;
+    }
+    .pill-decision { background: var(--accent-soft); color: var(--accent); }
+    .pill-progress { background: var(--ok-soft); color: var(--ok); }
+    .pill-lesson { background: var(--warn-soft); color: var(--warn); }
+    .pill-plan { background: var(--purple-soft); color: var(--purple); }
+    .pill-default { background: var(--surface); color: var(--text-2); border: 1px solid var(--border); }
+    .pill-dialog { background: var(--surface); color: var(--text-2); border: 1px solid var(--border); font-weight: 500; }
+
+    /* ── 主题折叠卡片 ── */
+    .topic-grid { display: flex; flex-direction: column; gap: 10px; }
+    details.topic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    details.topic-card summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+    }
+    details.topic-card summary::-webkit-details-marker { display: none; }
+    details.topic-card summary:hover { background: var(--surface-2); }
+    .topic-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex-wrap: wrap; }
+    .topic-arrow {
+      font-size: 11px;
+      color: var(--text-3);
+      transition: transform 150ms ease;
+      display: inline-block;
+    }
+    details.topic-card[open] .topic-arrow { transform: rotate(90deg); }
+    .topic-name { font-size: 14.5px; font-weight: 700; }
+    .topic-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .topic-body {
+      padding: 0 16px 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    /* ── 整理记录栈 ── */
+    .stack-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .stack-list { display: flex; flex-direction: column; gap: 10px; }
+    .stack-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .stack-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stack-title { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+    .stack-what {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border-left: 2.5px solid var(--accent);
+      background: var(--surface-2);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .stack-topics {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* ── 搜索与空状态 ── */
+    .filter-input {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      width: 220px;
+      outline: none;
+    }
+    .filter-input:focus { border-color: var(--accent); }
+
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-3);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      font-size: 13.5px;
+    }
+
+    .loading {
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--text-3);
+    }
+
+    @media (max-width: 820px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); max-height: 260px; }
+      .topbar, .content { padding-left: 16px; padding-right: 16px; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-dot">记</div>
+        <div>
+          <div class="brand-title">阶段总览</div>
+          <div class="brand-sub">纯本地 · 0 模型开销</div>
+        </div>
+      </div>
+      <input id="nbSearch" class="sb-search" type="search" placeholder="筛选对话…" autocomplete="off" />
+      <div id="nbList" class="sb-list"></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="top-left">
+          <div id="scopeTitle" class="scope-title">全部对话</div>
+        </div>
+        <div class="top-right">
+          <div class="seg" role="tablist" aria-label="时间范围">
+            <button type="button" class="seg-btn" data-range="1d" role="tab">一天内</button>
+            <button type="button" class="seg-btn" data-range="7d" role="tab">一周内</button>
+            <button type="button" class="seg-btn" data-range="30d" role="tab">一个月内</button>
+          </div>
+          <button type="button" id="refreshBtn" class="icon-btn" title="重新读取本地记忆">↻ 刷新</button>
+          <button type="button" id="themeBtn" class="icon-btn" title="切换浅色/深色主题">◐ 主题</button>
+        </div>
+      </header>
+
+      <div id="content" class="content">
+        <div class="loading">正在读取本地记忆…</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const qs = new URLSearchParams(location.search)
+      const state = {
+        sid: qs.get('sid') || 'all',
+        range: ['1d', '7d', '30d'].includes(qs.get('range')) ? qs.get('range') : '7d',
+        tab: ['overview', 'stack', 'timeline'].includes(qs.get('tab')) ? qs.get('tab') : 'overview',
+        stackScope: 'window', // 'window' | 'all'
+        nbFilter: '',
+        entryFilter: '',
+        data: null,
+        loading: false,
+        error: '',
+      }
+
+      // 主题初始化
+      const savedTheme = localStorage.getItem('dsh-memo-board-theme')
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme)
+      }
+
+      const $nbList = document.getElementById('nbList')
+      const $nbSearch = document.getElementById('nbSearch')
+      const $scopeTitle = document.getElementById('scopeTitle')
+      const $content = document.getElementById('content')
+      const $refreshBtn = document.getElementById('refreshBtn')
+      const $themeBtn = document.getElementById('themeBtn')
+      const $rangeBtns = [...document.querySelectorAll('.seg-btn[data-range]')]
+
+      function esc(s) {
+        return String(s ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;')
+      }
+
+      function stripBrackets(s) {
+        return String(s || '').replace(/^\[[^\]]+\]\s*/, '').trim()
+      }
+
+      function pillClass(type) {
+        if (type === '决定') return 'pill pill-decision'
+        if (type === '进展') return 'pill pill-progress'
+        if (type === '教训') return 'pill pill-lesson'
+        if (type === '计划') return 'pill pill-plan'
+        return 'pill pill-default'
+      }
+
+      function fmtIso(iso) {
+        if (!iso) return ''
+        const d = new Date(iso)
+        if (Number.isNaN(d.getTime())) return String(iso)
+        const p = (n) => String(n).padStart(2, '0')
+        return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes())
+      }
+
+      function fmtDuration(ms) {
+        const s = Math.round((Number(ms) || 0) / 1000)
+        if (s <= 0) return '—'
+        return s < 60 ? s + '秒' : Math.floor(s / 60) + '分' + (s % 60 ? (s % 60) + '秒' : '')
+      }
+
+      function syncUrl() {
+        const u = new URL(location.href)
+        u.searchParams.set('view', 'board')
+        u.searchParams.set('sid', state.sid)
+        u.searchParams.set('range', state.range)
+        u.searchParams.set('tab', state.tab)
+        history.replaceState(null, '', u.toString())
+      }
+
+      async function loadData() {
+        state.loading = true
+        state.error = ''
+        syncUrl()
+        updateRangeButtons()
+        try {
+          const url = '/api/dsh/memo?board=1&sid=' + encodeURIComponent(state.sid) + '&range=' + encodeURIComponent(state.range)
+          const r = await fetch(url, { cache: 'no-store' })
+          const d = await r.json()
+          if (!d || !d.ok) throw new Error((d && d.error) || '读取失败')
+          state.data = d
+          state.sid = d.sid || 'all'
+        } catch (err) {
+          state.error = String(err && err.message || err)
+        } finally {
+          state.loading = false
+          render()
+        }
+      }
+
+      function updateRangeButtons() {
+        for (const btn of $rangeBtns) {
+          const on = btn.dataset.range === state.range
+          btn.classList.toggle('active', on)
+          btn.setAttribute('aria-selected', on ? 'true' : 'false')
+        }
+      }
+
+      function renderSidebar() {
+        const d = state.data
+        if (!d) { $nbList.innerHTML = ''; return }
+        const q = state.nbFilter.trim().toLowerCase()
+        const totalWindowAll = d.overview ? d.overview.totalWindowAll : 0
+        const items = (d.notebooks || []).filter((nb) => {
+          if (!q) return true
+          return nb.folder.toLowerCase().includes(q) || nb.title.toLowerCase().includes(q)
+        })
+
+        let html = ''
+        html += `<button type="button" class="nb-btn ${state.sid === 'all' ? 'active' : ''}" data-sid="all">`
+          + `<span class="nb-name">全部对话</span>`
+          + `<span class="nb-badge ${totalWindowAll === 0 ? 'zero' : ''}">${totalWindowAll}</span>`
+          + `</button>`
+        html += `<div class="sb-section">各个对话（${items.length}）</div>`
+        if (!items.length) {
+          html += `<div style="padding:10px;font-size:12px;color:var(--text-3)">没有匹配的对话</div>`
+        } else {
+          for (const nb of items) {
+            const name = stripBrackets(nb.folder) || nb.folder
+            const on = state.sid === nb.sid
+            html += `<button type="button" class="nb-btn ${on ? 'active' : ''}" data-sid="${esc(nb.sid)}" title="${esc(nb.folder)}（共 ${nb.totalEntries} 条）">`
+              + `<span class="nb-name">${esc(name)}</span>`
+              + `<span class="nb-badge ${nb.recentCount === 0 ? 'zero' : ''}">${nb.recentCount}</span>`
+              + `</button>`
+          }
+        }
+        $nbList.innerHTML = html
+      }
+
+      function renderEntryRow(e, showDialog) {
+        return `<div class="entry-row ${e.isStale ? 'stale' : ''}">`
+          + `<div class="entry-body">`
+          + `<div class="entry-meta">`
+          + `<span class="${pillClass(e.type)}">${esc(e.type)}</span>`
+          + (e.topic ? `<span class="pill pill-default">${esc(e.topic)}</span>` : '')
+          + (showDialog ? `<span class="pill pill-dialog">${esc(stripBrackets(e.folder) || e.folder)}</span>` : '')
+          + (e.status ? `<span class="pill pill-default">${esc(e.status)}</span>` : '')
+          + `<span class="entry-time">${esc(e.time)}</span>`
+          + `</div>`
+          + `<div class="entry-text">${esc(e.text)}</div>`
+          + `</div>`
+          + `</div>`
+      }
+
+      function renderOverviewTab(d) {
+        const showDialog = state.sid === 'all'
+        const highlights = d.highlights || []
+        const topics = d.topics || []
+        if (!topics.length && !highlights.length) {
+          return `<div class="empty">这个时间范围内还没有记录到的记忆条目。<br/>可以切到「一周内 / 一个月内」，或先在 DSH 悬浮球点一次「整理一次」。</div>`
+        }
+
+        let html = ''
+        if (highlights.length) {
+          html += `<div class="section-title"><span>关键节点（决定 · 进展 · 教训 · 计划）</span><span>${highlights.length} 条</span></div>`
+          html += `<div class="card"><div class="entry-list">`
+          for (const e of highlights) html += renderEntryRow(e, showDialog)
+          html += `</div></div>`
+        }
+
+        html += `<div class="section-title"><span>核心主题聚簇（按本阶段活跃度排序）</span><span>${topics.length} 个主题</span></div>`
+        html += `<div class="topic-grid">`
+        topics.forEach((t, idx) => {
+          const openAttr = idx < 3 ? ' open' : ''
+          const dialogTags = showDialog && t.dialogs && t.dialogs.length
+            ? t.dialogs.slice(0, 3).map((dn) => `<span class="pill pill-dialog">${esc(stripBrackets(dn) || dn)}</span>`).join('')
+              + (t.dialogs.length > 3 ? `<span class="pill pill-default">+${t.dialogs.length - 3}</span>` : '')
+            : ''
+          html += `<details class="topic-card"${openAttr}>`
+            + `<summary>`
+            + `<div class="topic-left">`
+            + `<span class="topic-arrow">▶</span>`
+            + `<span class="topic-name">${esc(t.topic)}</span>`
+            + (t.decisions > 0 ? `<span class="pill pill-decision">${t.decisions} 项决定</span>` : '')
+            + dialogTags
+            + `</div>`
+            + `<div class="topic-right">`
+            + `<span class="entry-time">${esc(t.latestTime)}</span>`
+            + `<span class="nb-badge">${t.count} 条</span>`
+            + `</div>`
+            + `</summary>`
+            + `<div class="topic-body"><div class="entry-list">`
+            + t.entries.map((e) => renderEntryRow(e, showDialog)).join('')
+            + `</div></div>`
+            + `</details>`
+        })
+        html += `</div>`
+        return html
+      }
+
+      function renderStackTab(d) {
+        const list = state.stackScope === 'all' ? (d.historyAll || []) : (d.history || [])
+        const winCount = (d.history || []).length
+        const allCount = (d.overview && d.overview.historyAllCount) || 0
+
+        let html = `<div class="stack-bar">`
+          + `<div style="font-size:12.5px;color:var(--text-2)">每次整理完自动压栈保存气泡概括与时间戳（新版本启用后开始累计）</div>`
+          + `<div class="seg">`
+          + `<button type="button" class="seg-btn ${state.stackScope === 'window' ? 'active' : ''}" data-stack="window">${esc(d.rangeLabel)}（${winCount}）</button>`
+          + `<button type="button" class="seg-btn ${state.stackScope === 'all' ? 'active' : ''}" data-stack="all">全部历史（${allCount}）</button>`
+          + `</div>`
+          + `</div>`
+
+        if (!list.length) {
+          return html + `<div class="empty">${state.stackScope === 'window' && allCount > 0
+            ? '当前时间窗内暂无整理记录，可以点右上角切到「全部历史」查看更早的整理栈。'
+            : '还没有存下来的整理记录栈。以后每次自动或手动整理完记忆，都会自动按时间压进这里。'}</div>`
+        }
+
+        html += `<div class="stack-list">`
+        for (const h of list) {
+          const name = stripBrackets(h.folder) || h.folder || '对话'
+          const trig = h.trigger === 'manual' ? '手动' : '自动'
+          const topics = Array.isArray(h.topics) ? h.topics : []
+          html += `<div class="stack-item">`
+            + `<div class="stack-head">`
+            + `<div class="stack-title">`
+            + `<span>《${esc(name)}》</span>`
+            + `<span class="pill ${h.trigger === 'manual' ? 'pill-decision' : 'pill-progress'}">${trig}</span>`
+            + `<span class="pill pill-default">+${h.added || 0} → 共 ${h.entries || 0} 条</span>`
+            + (h.wallMs ? `<span class="entry-time">${fmtDuration(h.wallMs)}</span>` : '')
+            + `</div>`
+            + `<span class="entry-time">${esc(fmtIso(h.at))}</span>`
+            + `</div>`
+            + (h.what ? `<div class="stack-what">${esc(h.what)}</div>` : '')
+            + (topics.length ? `<div class="stack-topics">${topics.map((t) => `<span class="pill pill-default">${esc(t)}</span>`).join('')}</div>` : '')
+            + `</div>`
+        }
+        html += `</div>`
+        return html
+      }
+
+      function renderTimelineTab(d) {
+        const showDialog = state.sid === 'all'
+        const all = []
+        for (const t of (d.topics || [])) {
+          for (const e of (t.entries || [])) all.push(e)
+        }
+        all.sort((a, b) => (b.ts || 0) - (a.ts || 0))
+        const q = state.entryFilter.trim().toLowerCase()
+        const filtered = q
+          ? all.filter((e) => e.text.toLowerCase().includes(q) || (e.topic || '').toLowerCase().includes(q) || (e.folder || '').toLowerCase().includes(q))
+          : all
+
+        let html = `<div class="stack-bar">`
+          + `<div style="font-size:12.5px;color:var(--text-2)">共 ${filtered.length} 条（按时间倒序）</div>`
+          + `<input id="entryFilter" class="filter-input" type="search" placeholder="在当前范围搜关键词…" value="${esc(state.entryFilter)}" />`
+          + `</div>`
+
+        if (!filtered.length) {
+          return html + `<div class="empty">${q ? '没有匹配该关键词的条目' : '当前时间范围内暂无条目'}</div>`
+        }
+        html += `<div class="card"><div class="entry-list">`
+        for (const e of filtered) html += renderEntryRow(e, showDialog)
+        html += `</div></div>`
+        return html
+      }
+
+      function render() {
+        updateRangeButtons()
+        renderSidebar()
+        if (state.error) {
+          $content.innerHTML = `<div class="empty" style="color:var(--danger)">加载失败：${esc(state.error)}</div>`
+          return
+        }
+        const d = state.data
+        if (!d) {
+          $content.innerHTML = `<div class="loading">正在读取本地记忆…</div>`
+          return
+        }
+
+        $scopeTitle.textContent = d.sid === 'all' ? '全部对话' : '《' + (stripBrackets(d.scopeLabel) || d.scopeLabel) + '》'
+        const ov = d.overview || {}
+
+        let html = `<section class="hero">`
+          + `<p class="hero-headline">${esc(ov.headline || '')}</p>`
+          + (d.scopeWhat ? `<div class="hero-what">${esc(d.scopeWhat)}</div>` : '')
+          + `<div class="kpis">`
+          + `<div><div class="kpi-label">本阶段记忆</div><div class="kpi-val">${ov.totalEntries || 0}</div></div>`
+          + `<div><div class="kpi-label">活跃主题</div><div class="kpi-val">${ov.activeTopics || 0}</div></div>`
+          + `<div><div class="kpi-label">拍板决定</div><div class="kpi-val">${ov.decisionCount || 0}</div></div>`
+          + `<div><div class="kpi-label">整理记录栈</div><div class="kpi-val">${ov.historyCount || 0}</div></div>`
+          + `</div>`
+          + `</section>`
+
+        html += `<div class="subtabs">`
+          + `<div class="subtab-list">`
+          + `<button type="button" class="subtab ${state.tab === 'overview' ? 'active' : ''}" data-tab="overview">大事概览<span class="subtab-count">${ov.activeTopics || 0}</span></button>`
+          + `<button type="button" class="subtab ${state.tab === 'stack' ? 'active' : ''}" data-tab="stack">整理记录栈<span class="subtab-count">${ov.historyAllCount || 0}</span></button>`
+          + `<button type="button" class="subtab ${state.tab === 'timeline' ? 'active' : ''}" data-tab="timeline">全部时间线<span class="subtab-count">${ov.totalEntries || 0}</span></button>`
+          + `</div>`
+          + `<span class="entry-time">数据刷新于 ${esc(fmtIso(d.generatedAt))}</span>`
+          + `</div>`
+
+        if (state.tab === 'overview') html += renderOverviewTab(d)
+        else if (state.tab === 'stack') html += renderStackTab(d)
+        else html += renderTimelineTab(d)
+
+        $content.innerHTML = html
+
+        const $ef = document.getElementById('entryFilter')
+        if ($ef) {
+          $ef.addEventListener('input', (ev) => {
+            state.entryFilter = ev.target.value
+            const pos = $ef.selectionStart
+            render()
+            const next = document.getElementById('entryFilter')
+            if (next) { next.focus(); try { next.setSelectionRange(pos, pos) } catch {} }
+          })
+        }
+      }
+
+      // 事件绑定
+      $nbSearch.addEventListener('input', (e) => {
+        state.nbFilter = e.target.value
+        renderSidebar()
+      })
+
+      $nbList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.nb-btn[data-sid]')
+        if (!btn) return
+        const nextSid = btn.dataset.sid
+        if (nextSid === state.sid) return
+        state.sid = nextSid
+        loadData()
+      })
+
+      for (const btn of $rangeBtns) {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.range
+          if (next === state.range) return
+          state.range = next
+          loadData()
+        })
+      }
+
+      $content.addEventListener('click', (e) => {
+        const tabBtn = e.target.closest('.subtab[data-tab]')
+        if (tabBtn) {
+          state.tab = tabBtn.dataset.tab
+          syncUrl()
+          render()
+          return
+        }
+        const stackBtn = e.target.closest('.seg-btn[data-stack]')
+        if (stackBtn) {
+          state.stackScope = stackBtn.dataset.stack
+          render()
+        }
+      })
+
+      $refreshBtn.addEventListener('click', () => loadData())
+
+      $themeBtn.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme')
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark')
+        document.documentElement.setAttribute('data-theme', next)
+        localStorage.setItem('dsh-memo-board-theme', next)
+      })
+
+      loadData()
+    })()
+  </script>
+</body>
+</html>
