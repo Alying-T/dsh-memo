@@ -305,7 +305,7 @@ function clampRelationalValue(key, value) {
 // 声明本插件要用到的宿主能力。
 // 「settingsPanel」是本版新增的：宿主没有它插件照样跑（§9 里有回退），
 // 列在 inject 里只是「有就给我」，没有不报错。
-export const inject = ['llm', 'sessionQuery', 'commands', 'systemPrompt', 'timer', 'sessions', 'webServer']
+export const inject = ['llm', 'sessionQuery', 'commands', 'systemPrompt', 'sessions', 'webServer']
 
 export function apply(ctx, rawConfig = {}) {
   // volatile 字段在宿主那里是 { get() } 包装的引用（为了能原地更新）。
@@ -333,9 +333,12 @@ export function apply(ctx, rawConfig = {}) {
   }
   const relParamsOf = (cfg) => ({ ...DEFAULTS.relational, ...((cfg || config).relational || {}) })
 
-  // timer 服务混进来的 setTimeout；宿主没有就退回全局的
+  // 兼容 DSH 0.3（timer -> ctx.setTimeout）与 0.4（std:timer），都没有就退回全局 setTimeout，
+  // 不再把 timer 写进硬依赖 inject，避免宿主重命名服务导致整只插件卡死不挂载。
   const defer = (fn, ms) => {
     if (typeof ctx.setTimeout === 'function') return ctx.setTimeout(fn, ms)
+    const stdTimer = ctx.get?.('std:timer')
+    if (typeof stdTimer?.setTimeout === 'function') return stdTimer.setTimeout(fn, ms)
     const t = globalThis.setTimeout(fn, ms)
     return () => globalThis.clearTimeout(t)
   }
